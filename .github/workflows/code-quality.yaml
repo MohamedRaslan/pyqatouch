@@ -1,0 +1,100 @@
+name: PyQATouch Code Qualtiy
+
+on: pull_request
+concurrency:
+    group: github-hosted-run-${{ github.head_ref || github.ref }}-${{ github.base_ref }}
+    cancel-in-progress: true
+
+jobs:
+    linting:
+        name: 🔉 Code Linting & And Formatting
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+        - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+        - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub."
+        - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
+
+        - name: Check out the repository code
+          uses: actions/checkout@v4
+
+        - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
+
+        - name: Setup PDM Python v3.8
+          uses: pdm-project/setup-pdm@v3
+          with:
+            python-version: '3.8'
+            cache: true
+
+        - name: Install dependencies
+          run: pdm install
+
+        - run: echo "🖥️ The workflow is now ready to start linting and formatting the ${{ github.repository }} code."
+
+        - name: Run the lint and formatter
+          run: pdm lint
+
+    testing:
+      name: 🔉 Code Testing
+      runs-on: ubuntu-latest
+      needs: linting
+      strategy:
+        fail-fast: false
+        matrix:
+            python-version: ['3.8', '3.9' , '3.10' , '3.11', '3.12']
+      timeout-minutes: 15
+      steps:
+        - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+        - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub."
+        - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
+
+        - name: Check out the repository code
+          uses: actions/checkout@v4
+
+        - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
+
+        - name: Setup PDM Python v${{ matrix.python-version }}
+          uses: pdm-project/setup-pdm@v3
+          with:
+            python-version: ${{ matrix.python-version }}
+            cache: true
+
+        - name: Install dependencies
+          run: pdm install
+
+        - name: Get the .env files and the env files
+          run: pdm task get_envs --secret ${{ secrets.DECRYPT_SECRETS_PASSPHRASE }}
+
+        - run: echo "🖥️ The workflow is now ready to start linting and formatting the ${{ github.repository }} code."
+
+        - name: Run the tests
+          id: testcode
+          run: pdm test
+
+        - name: Publish the reports on GitHub - on success
+          uses: actions/upload-artifact@v3
+          if: contains( steps.testcode.outcome , 'success' )
+          with:
+            name: testing-reports-${{ matrix.python-version }}-${{ github.sha }}
+            path: |
+              .quality/reports/*.html
+              .quality/reports/coverage/htmlcov/
+              !.quality/reports/coverage/*.json
+              !.quality/reports/coverage/*.lcov
+              !.quality/reports/coverage/*.xml
+              !.quality/logs/
+              !.quality/.coverage
+
+        - name: Publish the reports on GitHub - on failure
+          uses: actions/upload-artifact@v3
+          if: failure() && contains( steps.testcode.outcome , 'failure' )
+          with:
+            name: testing-reports-failure-${{ matrix.python-version }}-${{ github.sha }}
+            path: |
+              .quality/reports/*.html
+              .quality/reports/coverage/htmlcov/
+              .quality/reports/coverage/*.json
+              .quality/reports/coverage/*.lcov
+              .quality/reports/coverage/*.xml
+              .quality/logs/
+              .quality/.coverage
