@@ -5,6 +5,7 @@ import os
 import typing
 
 import httpx
+from tqdm import tqdm
 
 from ._base import QABase
 
@@ -321,8 +322,8 @@ class TestRuns(QABase):
         project_key: str,
         status: str,
         testrun_key: str,
-        run_results: typing.List[str],
-        files_paths: typing.Optional[typing.List[typing.Union[str, os.PathLike]]] = None,
+        run_results: typing.Sequence[str],
+        files_paths: typing.Optional[typing.Sequence[typing.Union[str, os.PathLike]]] = None,
         comments: typing.Optional[str] = None,
         time_spent: typing.Optional[str] = None,
     ) -> httpx.Response:
@@ -341,7 +342,7 @@ class TestRuns(QABase):
             Response: returns the result of type httpx.Response
         """
         params = {
-            "projectKey": project_key,
+            "project": project_key,
             "status": status,
             "test_run": testrun_key,
             "run_result[]": run_results,
@@ -354,10 +355,17 @@ class TestRuns(QABase):
         files = []
         if files_paths:
             for file_path in files_paths:
+                file_path = os.fspath(file_path)
+                if not os.path.isfile(file_path):
+                    raise FileNotFoundError(f"File not found: {file_path}")
+
+                file_size = os.path.getsize(file_path)
                 file_name = str(file_path).split("/")[-1]
-                files.append(
-                    ("file[]", (file_name, open(file_path, "rb")))
-                )  # Open files in binary mode
+
+                file = open(file_path, "rb")
+                stream = ProgressBarStream(file, file_size, description=file_name)
+                files.append(("file[]", (file_name, stream, "application/octet-stream")))
+
         try:
             # Make the POST request with files
             response = self._request(
@@ -368,8 +376,9 @@ class TestRuns(QABase):
             )
         finally:
             # Close all opened files
-            for _, file_tuple in files:
-                file_tuple[1].close()  # Close the file stream
+            if files:
+                for _, (_, stream, _) in files:
+                    stream.close()
         return response
 
     # Create Test Run (specific test cases)
@@ -583,3 +592,35 @@ class TestRuns(QABase):
             end_point="testRunResults/testrun/code",
             params=clean_params,
         )
+
+
+class ProgressBarStream(httpx.SyncByteStream):
+    """
+    A wrapper around a file object to add a progress bar during uploads.
+    """
+
+    def __init__(self, file: typing.IO, total_size: int, description: str = "Uploading"):
+        self.file = file
+        self.total_size = total_size
+        self.progress = tqdm(total=total_size, unit="B", unit_scale=True, desc=description)
+
+    def read(self, size: int) -> bytes:
+        """
+        Read a chunk of the file and update the progress bar.
+
+        Args:
+            size (int): The number of bytes to read.
+
+        Returns:
+            bytes: The read chunk of the file.
+        """
+        chunk = self.file.read(size)
+        self.progress.update(len(chunk))
+        return chunk
+
+    def close(self) -> None:
+        """
+        Close the progress bar and the underlying file.
+        """
+        self.progress.close()
+        self.file.close()

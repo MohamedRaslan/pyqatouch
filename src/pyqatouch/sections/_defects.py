@@ -103,7 +103,7 @@ class Defects(QABase):
         project_key: str,
         priority: str,
         title: str,
-        files_paths: typing.Optional[typing.List[typing.Union[str, os.PathLike]]] = None,
+        files_paths: typing.Optional[typing.Sequence[typing.Union[str, os.PathLike]]] = None,
     ) -> httpx.Response:
         """Create a new Defect in your project with or without attachments.
 

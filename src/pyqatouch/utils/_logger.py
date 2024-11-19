@@ -26,7 +26,7 @@ __nameToLevel = {
 }
 
 
-__LOG_LEVEL = os.environ.get("PYQATOUCH___LOG_LEVEL", "warning").upper()
+__LOG_LEVEL = os.environ.get("PYQATOUCH_LOG_LEVEL", "warning").upper()
 
 # Create a custom logger
 logger = logging.getLogger(PYQATOUCH_LOGGER_NAME)
@@ -40,7 +40,7 @@ if __LOG_LEVEL != "DISABLED":
         __handler.setLevel(__LOG_LEVEL)
     else:
         raise AssertionError(
-            f"Invalid value for environment variable PYQATOUCH___LOG_LEVEL: {__LOG_LEVEL}"
+            f"Invalid value for environment variable PYQATOUCH_LOG_LEVEL: {__LOG_LEVEL}"
         )
 else:
     __handler = logging.NullHandler()

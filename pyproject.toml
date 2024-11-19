@@ -34,7 +34,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Education :: Testing",
 ]
-dependencies = ["httpx>=0.25.2", "pyrate-limiter>=3.1.0"]
+dependencies = ["httpx>=0.25.2", "pyrate-limiter>=3.1.0", "tqdm>=4.67.0"]
 
 
 [project.urls]
@@ -165,11 +165,12 @@ namespace_packages = true
 explicit_package_bases = true
 
 [tool.pdm.scripts] # https://pdm-project.org/latest/usage/scripts/
+_.env_file = ".env.dev"
 pre_test = "sh -c 'rm -r .quality/ || echo folder does not exists'"
-test = { shell = "python -m pytest --cov-report term", env_file = ".env.dev" }
+test ="python -m pytest --cov-report term"
 
 task = { shell = "sh -c \".github/scripts/tasks.sh {args}\"" }
 
-trycode = { shell = "python ./trycodes/trycode.py  ", env_file = ".env.dev" }
+trycode = "python ./trycodes/trycode.py  "
 tox = "tox"
 lint = "pre-commit run --all-files"

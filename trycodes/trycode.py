@@ -1,7 +1,39 @@
 import asyncio
 import os
+import typing
 
 import httpx
+import urllib
+
+from pyqatouch.qatouch import QATouch
+
+
+import json
+import urllib
+
+from httpx import Response
+
+
+def print_response(res: Response) -> None:
+    req = res.request
+
+    # Log the full request
+    print("\n==== HTTP REQUEST ====")
+    print(f"URL: {urllib.parse.unquote(str(req.url))}")
+    print(f"Method: {req.method}")
+    print(f"Headers: {req.headers}")
+    print("======================")
+
+    # Log the response
+    print("\n==== HTTP RESPONSE ====")
+    print(f"Status Code: {res.status_code}")
+    print(f"Headers: {res.headers}")
+    try:
+        print(f"Body: {json.dumps(json.loads(res.text), indent=4)}")
+    except Exception:
+        print(f"Body: {res.text}")
+    print("======================")
+
 
 # Define your variables
 projectKey = "JLGp"  # Your project key
@@ -13,9 +45,12 @@ status = "PASSED"
 comments = "Comment by QATouch"
 timeSpent = "00:00:30"
 # List of file paths to upload
-file_paths = [
+file_paths: typing.List[str] = [
     "D:/MohamedRaslan/pyqatouch/test.pdf",  # Replace with your actual file paths
-    "D:/MohamedRaslan/pyqatouch/test.jpg",  # Replace with your actual file paths
+    "D:/MohamedRaslan/pyqatouch/test0.pdf",  # Replace with your actual file paths
+    #    "D:/MohamedRaslan/pyqatouch/test.jpg",  # Replace with your actual file paths
+    # "D:/MohamedRaslan/pyqatouch/test1.pdf",  # Replace with your actual file paths
+    #    "D:/MohamedRaslan/pyqatouch/test2.pdf",  # Replace with your actual file paths
 ]
 
 # API endpoint
@@ -64,4 +99,18 @@ async def upload_files() -> None:
 
 # Run the upload_files function
 if __name__ == "__main__":
-    asyncio.run(upload_files())
+    # asyncio.run(upload_files())
+    with QATouch(
+        domain=str(os.environ.get("QATOUCH_DOMAIN")),
+        api_token=str(os.environ.get("QATOUCH_API_TOKEN")),
+    ) as qatouch:
+        res = qatouch.testruns.add_results(
+            project_key=projectKey,
+            status=status,
+            testrun_key=testRunKey,
+            run_results=[resultKey],
+            files_paths=file_paths,
+            comments=comments,
+            time_spent=timeSpent,
+        )
+        print_response(res)
