@@ -113,7 +113,7 @@ To start development, I am using **[pdm](https://pdm-project.org/)** so use the 
 
 ```shell
 # Create virtual environment
-pdm venv create 3.8
+pdm venv create 3.9
 
 # Install all the needed dependencies
 pdm install -v --venv in-project

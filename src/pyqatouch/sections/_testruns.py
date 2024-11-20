@@ -5,7 +5,8 @@ import os
 import typing
 
 import httpx
-from tqdm import tqdm
+
+from pyqatouch.utils import append_progress_files
 
 from ._base import QABase
 
@@ -352,33 +353,31 @@ class TestRuns(QABase):
 
         clean_params = QABase._get_clean_params(params)
 
+        response: httpx.Response
         files = []
         if files_paths:
-            for file_path in files_paths:
-                file_path = os.fspath(file_path)
-                if not os.path.isfile(file_path):
-                    raise FileNotFoundError(f"File not found: {file_path}")
-
-                file_size = os.path.getsize(file_path)
-                file_name = str(file_path).split("/")[-1]
-
-                file = open(file_path, "rb")
-                stream = ProgressBarStream(file, file_size, description=file_name)
-                files.append(("file[]", (file_name, stream, "application/octet-stream")))
-
-        try:
-            # Make the POST request with files
+            progress = self._get_progress()
+            with progress:
+                files = append_progress_files(files_paths=files_paths, progress=progress)
+                try:
+                    # Make the POST request with files
+                    response = self._request(
+                        method="post",
+                        end_point="testRunResults/add/results",
+                        params=clean_params,
+                        files=files,
+                    )
+                finally:
+                    # Close all opened files
+                    if files:
+                        for _, (_, stream, _) in files:
+                            stream.close()
+        else:
             response = self._request(
                 method="post",
                 end_point="testRunResults/add/results",
                 params=clean_params,
-                files=files,
             )
-        finally:
-            # Close all opened files
-            if files:
-                for _, (_, stream, _) in files:
-                    stream.close()
         return response
 
     # Create Test Run (specific test cases)
@@ -592,35 +591,3 @@ class TestRuns(QABase):
             end_point="testRunResults/testrun/code",
             params=clean_params,
         )
-
-
-class ProgressBarStream(httpx.SyncByteStream):
-    """
-    A wrapper around a file object to add a progress bar during uploads.
-    """
-
-    def __init__(self, file: typing.IO, total_size: int, description: str = "Uploading"):
-        self.file = file
-        self.total_size = total_size
-        self.progress = tqdm(total=total_size, unit="B", unit_scale=True, desc=description)
-
-    def read(self, size: int) -> bytes:
-        """
-        Read a chunk of the file and update the progress bar.
-
-        Args:
-            size (int): The number of bytes to read.
-
-        Returns:
-            bytes: The read chunk of the file.
-        """
-        chunk = self.file.read(size)
-        self.progress.update(len(chunk))
-        return chunk
-
-    def close(self) -> None:
-        """
-        Close the progress bar and the underlying file.
-        """
-        self.progress.close()
-        self.file.close()

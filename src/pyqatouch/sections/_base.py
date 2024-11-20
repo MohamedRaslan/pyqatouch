@@ -7,6 +7,14 @@ import typing
 import httpx
 import pyrate_limiter
 from httpx._types import HeaderTypes, QueryParamTypes, RequestContent, RequestData, RequestFiles
+from rich.progress import (
+    BarColumn,
+    DownloadColumn,
+    Progress,
+    TextColumn,
+    TimeRemainingColumn,
+    TransferSpeedColumn,
+)
 
 from ..utils import LimiterTimeout
 
@@ -142,3 +150,22 @@ class QABase:
                 clean_params.pop(key)
 
         return clean_params
+
+    """Get arich progress bar
+
+    Returns:
+        Progress (rich.Progress): retun a progress bar to be used for upload/download of files
+    """
+
+    def _get_progress(self) -> Progress:
+        return Progress(
+            TextColumn("[bold blue]{task.fields[filename]}", justify="right"),
+            BarColumn(),
+            "[progress.percentage]{task.percentage:>3.0f}%",
+            "•",
+            DownloadColumn(),
+            "•",
+            TransferSpeedColumn(),
+            "•",
+            TimeRemainingColumn(),
+        )

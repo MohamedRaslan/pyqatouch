@@ -9,6 +9,7 @@ from ._enums import (
 )
 from ._exceptions import LimiterTimeout
 from ._logger import logger
+from ._progress import ProgressBarStream, _append_progress_files
 from ._settings import (
     PYQATOUCH_LOGGER_NAME,
     QATOUCH_API_END_POINT,
@@ -27,4 +28,6 @@ __all__ = [
     "PYQATOUCH_LOGGER_NAME",
     "QATOUCH_API_END_POINT",
     "PYQATOUCH_LOG_File",
+    "ProgressBarStream",
+    "_append_progress_files",
 ]
