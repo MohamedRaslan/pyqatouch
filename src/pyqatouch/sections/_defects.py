@@ -5,6 +5,8 @@ import typing
 
 import httpx
 
+from pyqatouch.utils._progress import _append_progress_files
+
 from ._base import QABase
 
 
@@ -124,20 +126,25 @@ class Defects(QABase):
         }
         clean_params = QABase._get_clean_params(params)
 
+        response: httpx.Response
         files = []
         if files_paths:
-            for file_path in files_paths:
-                file_name = str(file_path).split("/")[-1]
-                files.append(
-                    ("file[]", (file_name, open(file_path, "rb")))
-                )  # Open files in binary mode
-        try:
-            # Make the POST request with files
-            response = self._request(
-                method="post", end_point="defects", params=clean_params, files=files
-            )
-        finally:
-            # Close all opened files
-            for _, file_tuple in files:
-                file_tuple[1].close()  # Close the file stream
+            progress = self._get_progress()
+            with progress:
+                files = _append_progress_files(files_paths=files_paths, progress=progress)
+                try:
+                    # Make the POST request with files
+                    response = self._request(
+                        method="post",
+                        end_point="testRunResults/add/results",
+                        params=clean_params,
+                        files=files,
+                    )
+                finally:
+                    # Close all opened files
+                    if files:
+                        for _, (_, stream, _) in files:
+                            stream.close()
+        else:
+            response = self._request(method="post", end_point="defects", params=clean_params)
         return response

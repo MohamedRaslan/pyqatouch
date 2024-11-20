@@ -1,17 +1,13 @@
 import asyncio
+import json
 import os
 import typing
+import urllib
 
 import httpx
-import urllib
+from httpx import Response
 
 from pyqatouch.qatouch import QATouch
-
-
-import json
-import urllib
-
-from httpx import Response
 
 
 def print_response(res: Response) -> None:

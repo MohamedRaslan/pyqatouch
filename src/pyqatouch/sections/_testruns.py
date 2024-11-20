@@ -6,7 +6,7 @@ import typing
 
 import httpx
 
-from pyqatouch.utils import append_progress_files
+from pyqatouch.utils import _append_progress_files
 
 from ._base import QABase
 
@@ -358,7 +358,7 @@ class TestRuns(QABase):
         if files_paths:
             progress = self._get_progress()
             with progress:
-                files = append_progress_files(files_paths=files_paths, progress=progress)
+                files = _append_progress_files(files_paths=files_paths, progress=progress)
                 try:
                     # Make the POST request with files
                     response = self._request(
