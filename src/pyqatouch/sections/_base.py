@@ -16,6 +16,14 @@ from rich.progress import (
     TransferSpeedColumn,
 )
 
+from pyqatouch.utils import (
+    QATouchAPIError,
+    QATouchAuthenticationError,
+    QATouchNotFoundError,
+    QATouchRateLimitError,
+    QATouchServerError,
+)
+
 from ..utils import LimiterTimeout
 
 
@@ -103,6 +111,7 @@ class QABase:
                 **kwargs,
             )
 
+        self.__validate_response(response)
         if response.is_error:
             self.__logger.error(
                 """
@@ -150,6 +159,34 @@ class QABase:
                 clean_params.pop(key)
 
         return clean_params
+
+    def __validate_response(self, response: httpx.Response) -> None:
+        """
+        Validate the HTTP response and raise exceptions for errors.
+
+        Args:
+            response (httpx.Response): The HTTP response object.
+
+        Raises:
+            QATouchAPIError: Base error for API issues.
+            QATouchAuthenticationError: For 401 and 403 errors.
+            QATouchNotFoundError: For 404 errors.
+            QATouchRateLimitError: For 429 errors.
+            QATouchServerError: For server-side errors (5xx).
+        """
+        if 200 <= response.status_code < 300:
+            return  # Success, no action needed
+
+        if response.status_code in {401, 403}:
+            raise QATouchAuthenticationError(f"Authentication failed: {response.text}")
+        elif response.status_code == 404:
+            raise QATouchNotFoundError(f"Resource not found: {response.text}")
+        elif response.status_code == 429:
+            raise QATouchRateLimitError(f"Rate limit exceeded: {response.text}")
+        elif 500 <= response.status_code < 600:
+            raise QATouchServerError(f"Server error: {response.text}")
+        else:
+            raise QATouchAPIError(f"Unexpected error: {response.status_code} - {response.text}")
 
     """Get arich progress bar
 

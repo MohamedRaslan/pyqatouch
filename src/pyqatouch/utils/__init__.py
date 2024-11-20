@@ -7,7 +7,14 @@ from ._enums import (
     DefectType,
     TestRunStatus,
 )
-from ._exceptions import LimiterTimeout
+from ._exceptions import (
+    LimiterTimeout,
+    QATouchAPIError,
+    QATouchAuthenticationError,
+    QATouchNotFoundError,
+    QATouchRateLimitError,
+    QATouchServerError,
+)
 from ._logger import logger
 from ._progress import _append_progress_files
 from ._settings import (
@@ -24,6 +31,11 @@ __all__ = [
     "DefectType",
     "TestRunStatus",
     "LimiterTimeout",
+    "QATouchAPIError",
+    "QATouchServerError",
+    "QATouchRateLimitError",
+    "QATouchNotFoundError",
+    "QATouchAuthenticationError",
     "logger",
     "PYQATOUCH_LOGGER_NAME",
     "QATOUCH_API_END_POINT",
