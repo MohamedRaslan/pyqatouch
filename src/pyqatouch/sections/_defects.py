@@ -97,7 +97,6 @@ class Defects(QABase):
 
         return self._request(method="get", end_point=f"count/allDefects/{project_key}")
 
-    # TODO https://www.python-httpx.org/advanced/#monitoring-upload-progress
     # Create Defect
     # Create Defect - Multi File Attachment
     def create_defect(

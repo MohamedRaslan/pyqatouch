@@ -316,7 +316,6 @@ class TestRuns(QABase):
             params=clean_params,
         )
 
-    # TODO https://www.python-httpx.org/advanced/#monitoring-upload-progress
     # Add Test Run Results - Comments and Attachment
     def add_results(
         self,
@@ -498,7 +497,7 @@ class TestRuns(QABase):
         self,
         project_key: str,
         testrun_key: str,
-        result: typing.Dict,  # TODO handle be pydantic
+        result: typing.Dict,  # TODO To be handle by pydantic
     ) -> httpx.Response:
         """Update the status of the Test Run Results
 
@@ -529,7 +528,7 @@ class TestRuns(QABase):
         self,
         project_key: str,
         testrun_key: str,
-        result: typing.Dict,  # TODO handle be pydantic
+        result: typing.Dict,  # TODO To be handle by pydantic
         comments: typing.Optional[str] = "Update by PyQatouch client",
     ) -> httpx.Response:
         """Update the status of the Test Run Results
@@ -563,7 +562,7 @@ class TestRuns(QABase):
         self,
         project_key: str,
         testrun_key: str,
-        result: typing.Dict,  # TODO handle be pydantic
+        result: typing.Dict,  # TODO To be handle by pydantic
         comments: typing.Optional[str] = "Update by PyQatouch client",
     ) -> httpx.Response:
         """Update the status of the Test Run Results

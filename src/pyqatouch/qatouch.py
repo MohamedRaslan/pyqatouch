@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import typing
 from importlib.metadata import version
 from types import TracebackType
@@ -153,13 +154,27 @@ class QATouch:
         """
         return self.__testcases
 
-    def __exit__(  # TODO proper handling
+    def __exit__(
         self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
+        exc_type: typing.Optional[typing.Type[BaseException]],
+        exc_val: typing.Optional[BaseException],
+        exc_tb: typing.Optional[TracebackType],
+    ) -> bool:
+        """
+        Ensures proper cleanup of resources when exiting the context.
+
+        Args:
+            exc_type (Optional[Type[BaseException]]): The exception type, if raised.
+            exc_val (Optional[BaseException]): The exception value, if raised.
+            exc_tb (Optional[TracebackType]): The traceback object, if raised.
+
+        Returns:
+            bool: If True, suppresses the exception. Otherwise, the exception propagates.
+        """
         try:
             self.__client.close()
         except Exception as e:
-            print(e)
+            logging.error("Failed to close httpx.Client: %s", e, exc_info=True)
+
+        # If an exception occurred, do not suppress it
+        return exc_type is None
