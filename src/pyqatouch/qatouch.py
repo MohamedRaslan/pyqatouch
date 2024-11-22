@@ -21,7 +21,7 @@ from pyqatouch.sections import (
     Workspaces,
 )
 
-from .utils import QATOUCH_API_END_POINT
+from .utils import QATOUCH_API_END_POINT, pyqatouch_logger
 
 
 class QATouch:
@@ -39,6 +39,8 @@ class QATouch:
             api_token (str): Your personal api token from  QA touch domain
             rate_limit (int, optional): API rate limit per minute. Defaults to 50 requests per minute.
         """
+
+        self.__logger = pyqatouch_logger or logging.getLogger(__name__)
         # Set the domain , api_token as default headers with each request.
         self.__headers = {
             "domain": domain,
@@ -54,29 +56,53 @@ class QATouch:
         self.__client = httpx.Client(headers=self.__headers, base_url=self.__base_url)
 
         self.__projects = Projects(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__testruns = TestRuns(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__testplans = TestPlans(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__defects = Defects(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__requirements = Requirements(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__testcases = TestCases(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
         self.__releases = Releases(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
 
         self.__workspaces = Workspaces(
-            client=self.__client, limiter=self.__limiter, time_to_sleep=self.__time_to_sleep
+            client=self.__client,
+            limiter=self.__limiter,
+            time_to_sleep=self.__time_to_sleep,
+            logger=self.__logger,
         )
 
     def __enter__(self) -> QATouch:
@@ -174,7 +200,7 @@ class QATouch:
         try:
             self.__client.close()
         except Exception as e:
-            logging.error("Failed to close httpx.Client: %s", e, exc_info=True)
+            self.__logger.error("Failed to close httpx.Client: %s", e, exc_info=True)
 
         # If an exception occurred, do not suppress it
         return exc_type is None

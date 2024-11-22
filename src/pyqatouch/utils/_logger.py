@@ -1,48 +1,77 @@
-# pylint: disable=missing-module-docstring
 import logging
 import os
 import typing
 
-from ._settings import PYQATOUCH_LOGGER_NAME, PYQATOUCH_LOG_File
+from ._settings import (
+    PYQATOUCH_ENABLE_LOGGING,
+    PYQATOUCH_INCLUDE_EXTERNAL_LOGS,
+    PYQATOUCH_LOG_FILE,
+    PYQATOUCH_LOG_FORMAT,
+    PYQATOUCH_LOG_LEVEL,
+    PYQATOUCH_LOGGER_NAME,
+)
 
-CRITICAL = 50
-FATAL = CRITICAL
-ERROR = 40
-WARNING = 30
-WARN = WARNING
-INFO = 20
-DEBUG = 10
-NOTSET = 0
+# Create a logger specific to the pyqatouch project
+pyqatouch_logger = logging.getLogger(PYQATOUCH_LOGGER_NAME)
+root_logger = logging.getLogger()  # Root logger for external libraries
 
-__nameToLevel = {
-    "CRITICAL": CRITICAL,
-    "FATAL": FATAL,
-    "ERROR": ERROR,
-    "WARN": WARNING,
-    "WARNING": WARNING,
-    "INFO": INFO,
-    "DEBUG": DEBUG,
-    "NOTSET": NOTSET,
-}
+# Clear the log file if it exists
+# if PYQATOUCH_ENABLE_LOGGING and os.path.exists(PYQATOUCH_LOG_FILE):
+#    with open(PYQATOUCH_LOG_FILE, "w", encoding="UTF-8") as log_file:
+#        log_file.truncate(0)  # Clear the contents of the file
 
+# Prevent root logger from handling duplicate logs
+root_logger.handlers.clear()
 
-__LOG_LEVEL = os.environ.get("PYQATOUCH_LOG_LEVEL", "warning").upper()
+if PYQATOUCH_ENABLE_LOGGING:
+    # Set levels for the pyqatouch logger
+    pyqatouch_logger.setLevel(getattr(logging, PYQATOUCH_LOG_LEVEL, logging.NOTSET))
+    pyqatouch_logger.propagate = False  # Prevent duplicate logging from propagation
 
-# Create a custom logger
-logger = logging.getLogger(PYQATOUCH_LOGGER_NAME)
+    # File handler for logging to a file
+    file_handler = logging.FileHandler(PYQATOUCH_LOG_FILE)
+    file_handler.setLevel(getattr(logging, PYQATOUCH_LOG_LEVEL, logging.WARNING))
+    file_handler.setFormatter(logging.Formatter(PYQATOUCH_LOG_FORMAT))
 
-# Create handler
-__handler: typing.Union[logging.FileHandler, logging.NullHandler]
+    # Stream handler for logging to the console
+    # stream_handler = logging.StreamHandler()
+    # stream_handler.setLevel(getattr(logging, PYQATOUCH_LOG_LEVEL, logging.WARNING))
+    # stream_handler.setFormatter(logging.Formatter(PYQATOUCH_LOG_FORMAT))
 
-if __LOG_LEVEL != "DISABLED":
-    __handler = logging.FileHandler(PYQATOUCH_LOG_File)
-    if __nameToLevel.get(__LOG_LEVEL):
-        __handler.setLevel(__LOG_LEVEL)
+    # Attach handlers to the pyqatouch logger
+    pyqatouch_logger.addHandler(file_handler)
+    # pyqatouch_logger.addHandler(stream_handler)
+
+    if PYQATOUCH_INCLUDE_EXTERNAL_LOGS:
+        # Attach the same handlers to the root logger for external libraries
+        root_logger.setLevel(getattr(logging, PYQATOUCH_LOG_LEVEL, logging.NOTSET))
+        root_logger.addHandler(file_handler)
+        # root_logger.addHandler(stream_handler)
     else:
-        raise AssertionError(
-            f"Invalid value for environment variable PYQATOUCH_LOG_LEVEL: {__LOG_LEVEL}"
-        )
+        # Suppress external logs by adding a NullHandler to the root logger
+        root_logger.addHandler(logging.NullHandler())
 else:
-    __handler = logging.NullHandler()
+    # If logging is disabled, suppress all logs
+    pyqatouch_logger.addHandler(logging.NullHandler())
+    root_logger.addHandler(logging.NullHandler())
 
-logger.addHandler(__handler)
+
+# Utility function to update logger levels dynamically
+def set_log_level(level: typing.Optional[str]) -> None:
+    """
+    Dynamically set the log level for the pyqatouch logger and optionally the root logger.
+
+    Args:
+        level (Optional[str]): The new log level (e.g., 'DEBUG', 'INFO', etc.).
+    """
+    if level:
+        level = level.upper()
+        pyqatouch_logger.setLevel(getattr(logging, level, logging.WARNING))
+        for handler in pyqatouch_logger.handlers:
+            handler.setLevel(getattr(logging, level, logging.WARNING))
+
+        # Update root logger level only if external logs are included
+        if PYQATOUCH_INCLUDE_EXTERNAL_LOGS:
+            root_logger.setLevel(getattr(logging, level, logging.WARNING))
+            for handler in root_logger.handlers:
+                handler.setLevel(getattr(logging, level, logging.WARNING))

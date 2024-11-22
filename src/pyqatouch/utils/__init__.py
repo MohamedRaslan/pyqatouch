@@ -15,30 +15,35 @@ from ._exceptions import (
     QATouchRateLimitError,
     QATouchServerError,
 )
-from ._logger import logger
+from ._logger import pyqatouch_logger
 from ._progress import _append_progress_files
 from ._settings import (
+    PYQATOUCH_LOG_FILE,
     PYQATOUCH_LOGGER_NAME,
     QATOUCH_API_END_POINT,
-    PYQATOUCH_LOG_File,
 )
 
 __all__ = [
+    # _enums
     "DefectEnvironment",
     "DefectPriority",
     "DefectSeverity",
     "DefectStatus",
     "DefectType",
     "TestRunStatus",
+    # _exceptions
     "LimiterTimeout",
     "QATouchAPIError",
     "QATouchServerError",
     "QATouchRateLimitError",
     "QATouchNotFoundError",
     "QATouchAuthenticationError",
-    "logger",
+    # _logger
+    "pyqatouch_logger",
+    "PYQATOUCH_LOG_FILE",
     "PYQATOUCH_LOGGER_NAME",
-    "QATOUCH_API_END_POINT",
-    "PYQATOUCH_LOG_File",
+    # _progress
     "_append_progress_files",
+    # _settings
+    "QATOUCH_API_END_POINT",
 ]

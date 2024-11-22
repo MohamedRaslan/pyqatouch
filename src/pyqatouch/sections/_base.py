@@ -56,6 +56,24 @@ class QABase:
         headers: typing.Optional[HeaderTypes] = None,
         **kwargs: typing.Optional[typing.Any],
     ) -> httpx.Response:
+
+        self.__logger.info(
+            """
+            Making a %s request to %s with the following: \n\
+            - content: %s \n\
+            - data: %s \n\
+            - files: %s \n\
+            - json: %s \n\
+            - params: %s \n\
+            """,
+            method,
+            f"{self.__client.base_url}/{end_point}",
+            content,
+            data,
+            files,
+            json,
+            params,
+        )
         try:
             counter = 0
             self.__logger.debug(
@@ -66,7 +84,8 @@ class QABase:
                 counter += 1
             if counter >= self.__timeout:
                 self.__logger.debug(
-                    f"Timeout exception, waited for more than {counter * self.__time_to_sleep}s"
+                    "Timeout exception, waited for more than %s s",
+                    f"{counter * self.__time_to_sleep}",
                 )
                 raise LimiterTimeout("Timeout exception waiting the rate limiter for so long")
             self.__logger.debug("We are below the rate limit and we can make our request")
@@ -75,23 +94,6 @@ class QABase:
 
         response: httpx.Response
 
-        self.__logger.debug(
-            """
-            Making a %s request to the following end point %s with the following: \n\
-            - content: %s \n\
-            - data: %s \n\
-            - files: %s \n\
-            - json: %s \n\
-            - params: %s \n\
-            """,
-            method,
-            end_point,
-            content,
-            data,
-            files,
-            json,
-            params,
-        )
         if method in ("get", "options", "head", "delete"):
             response = getattr(self.__client, method)(
                 url=end_point,
@@ -188,13 +190,11 @@ class QABase:
         else:
             raise QATouchAPIError(f"Unexpected error: {response.status_code} - {response.text}")
 
-    """Get arich progress bar
-
-    Returns:
-        Progress (rich.Progress): retun a progress bar to be used for upload/download of files
-    """
-
     def _get_progress(self) -> Progress:
+        """Get arich progress bar
+        Returns:
+            Progress (rich.Progress): retun a progress bar to be used for upload/download of files
+        """
         return Progress(
             TextColumn("[bold blue]{task.fields[filename]}", justify="right"),
             BarColumn(),
