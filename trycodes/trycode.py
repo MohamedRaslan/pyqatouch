@@ -45,8 +45,8 @@ file_paths: typing.List[str] = [
     # "D:/TestMECA/Others/pyqatouch/test.pdf",  # Replace with your actual file paths
     # "D:/TestMECA/Others/pyqatouch/test0.pdf",  # Replace with your actual file paths
     "D:/MohamedRaslan/pyqatouch/test.pdf",  # Replace with your actual file paths
-    "D:/MohamedRaslan/pyqatouch/test0.pdf",  # Replace with your actual file paths
-    #    "D:/MohamedRaslan/pyqatouch/test.jpg",  # Replace with your actual file paths
+    # "D:/MohamedRaslan/pyqatouch/test0.pdf",  # Replace with your actual file paths
+    "D:/MohamedRaslan/pyqatouch/test.jpg",  # Replace with your actual file paths
     # "D:/MohamedRaslan/pyqatouch/test1.pdf",  # Replace with your actual file paths
     #    "D:/MohamedRaslan/pyqatouch/test2.pdf",  # Replace with your actual file paths
 ]
