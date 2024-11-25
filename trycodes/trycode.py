@@ -102,6 +102,7 @@ if __name__ == "__main__":
         domain=str(os.environ.get("QATOUCH_DOMAIN")),
         api_token=str(os.environ.get("QATOUCH_API_TOKEN")),
     ) as qatouch:
+        """
         res = qatouch.testruns.add_results(
             project_key=projectKey,
             status=status,
@@ -112,3 +113,14 @@ if __name__ == "__main__":
             time_spent=timeSpent,
         )
         print_response(res)
+        """
+
+        # res = qatouch.projects.create_new_project("pyqtouch project 1")
+        # res = qatouch.projects.get_project_summary(project_key="K92n")
+        # res = qatouch.projects.get_list()
+        projectKey = "9qpr"
+        res = qatouch.defects.get_count(projectKey)
+        print_response(res)
+        res = qatouch.defects.get_list(projectKey)
+        print_response(res)
+        # print_response(res.json())

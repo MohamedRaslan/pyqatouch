@@ -84,35 +84,65 @@ class Projects(QABase):
     def _delete_project(
         self,
         project_key: str,
-        archive: typing.Optional[typing.Union[str, bool]] = False,
+        archive: bool = False,
     ) -> httpx.Response:
         """Delete or Archive a project from your domain.
 
         Args:
             - project_key (Query): Your ID/ Project Key/ Value under which the Module to be created
-            - archive : Set it true if you just want to archive the project
+            - archive (bool): If True, the project will be archived instead of deleted.
             - page (Query, optional): Pagination page number
 
         Returns:
             Response: returns the result of type httpx.Response
         """
+
+        # Endpoint for deleting/archiving projects
         end_point = "project/delete"
 
-        if archive:
-            archive = "archived"
-        else:
-            archive = True
-
+        # Parameters for the request
         params = {
             "pid": project_key,
-            "del": archive,
+            "del": "archived" if archive else True,
         }
 
-        clean_params = QABase._get_clean_params(params)
-
+        # Send the request and validate the response
         return self._request(
             method="post",
             end_point=end_point,
-            json=clean_params,
+            json=params,
             # follow_redirects=True,
         )
+
+
+# responses
+# create project
+
+"""
+Body: {
+    "success": true,
+    "data": [
+        {
+            "project_name": "pyqtouch project 1",
+            "project_url": "",
+            "project_desc": "",
+            "project_status": "active",
+            "user_id": 12650,
+            "default_access_role": 0,
+            "client_id": 6336,
+            "workspace_id": 398,
+            "logo_ext": "",
+            "created_at": {
+                "date": "2024-11-25 05:08:05.829280",
+                "timezone_type": 3,
+                "timezone": "UTC"
+            },
+            "created_time": {
+                "date": "2024-11-25 05:08:05.829285",
+                "timezone_type": 3,
+                "timezone": "UTC"
+            }
+        }
+    ]
+}
+"""
