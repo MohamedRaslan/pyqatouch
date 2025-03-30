@@ -3,6 +3,8 @@ import typing
 
 import httpx
 
+from ..utils._decorators import unofficial_endpoint
+
 from ._base import QABase
 
 
@@ -81,6 +83,7 @@ class Projects(QABase):
 
     # TODO THIS NOT WORKING
     # Delete a project
+    @unofficial_endpoint
     def _delete_project(
         self,
         project_key: str,
@@ -115,6 +118,7 @@ class Projects(QABase):
         )
 
 
+# TODO Remove this after testing
 # responses
 # create project
 

@@ -1,4 +1,5 @@
 # pylint: disable=missing-module-docstring,missing-function-docstring
+import datetime
 import os
 import typing
 
@@ -24,7 +25,11 @@ def pytest_html_report_title(report: Report) -> None:
 
 
 # pylint: disable=unused-argument
-def pytest_html_results_summary(prefix: [], summary: [], postfix: []) -> None:
+def pytest_html_results_summary(
+    prefix: typing.List[typing.Any],
+    summary: typing.List[typing.Any],
+    postfix: typing.List[typing.Any],
+) -> None:
     prefix.extend(["<p>Python API wrapper for (QA Touch) with CLI support</p>"])
 
 
@@ -57,3 +62,9 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) ->
             # only add additional html on failure
             extras.append(pytest_html.extras.html("<div>Additional HTML</div>"))
         report.extras = extras
+
+
+def pytest_html_duration_format(duration: float) -> str:
+    duration_timedelta = datetime.timedelta(seconds=duration)
+    time = datetime.datetime(1, 1, 1) + duration_timedelta
+    return time.strftime("%H:%M:%S")

@@ -61,7 +61,7 @@ filterwarnings = ["error", "ignore::DeprecationWarning"]
 console_output_style = "progress"
 minversion = "7.4.0"
 #empty_parameter_set_mark = "xfail"
-#generate_report_on_test = true
+generate_report_on_test = true
 addopts = [
     "-v",
     "--verbosity=5",
@@ -167,7 +167,7 @@ explicit_package_bases = true
 [tool.pdm.scripts] # https://pdm-project.org/latest/usage/scripts/
 _.env_file = ".env.dev"
 pre_test = "sh -c 'rm -r .quality/ || echo folder does not exists'"
-test ="python -m pytest --cov-report term"
+test = "python -m pytest --cov-report term"
 
 task = { shell = "sh -c \".github/scripts/tasks.sh {args}\"" }
 

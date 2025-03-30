@@ -181,3 +181,4 @@ pyrightconfig.json
 
 # Python QA Touch Project Related Artifacts
 .quality/
+.qodo

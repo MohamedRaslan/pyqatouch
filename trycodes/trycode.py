@@ -114,13 +114,13 @@ if __name__ == "__main__":
         )
         print_response(res)
         """
-
+        qatouch.projects._delete_project("ssssssssfsf", archive=True)
         # res = qatouch.projects.create_new_project("pyqtouch project 1")
         # res = qatouch.projects.get_project_summary(project_key="K92n")
         # res = qatouch.projects.get_list()
-        projectKey = "9qpr"
-        res = qatouch.defects.get_count(projectKey)
-        print_response(res)
-        res = qatouch.defects.get_list(projectKey)
-        print_response(res)
+        # projectKey = "9qpr"
+        # res = qatouch.defects.get_count(projectKey)
+        # print_response(res)
+        # res = qatouch.defects.get_list(projectKey)
+        # print_response(res)
         # print_response(res.json())

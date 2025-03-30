@@ -180,20 +180,28 @@ class TestCases(QABase):
             params=clean_params,
         )
 
-    # Create Test Cases
-    def create_test_case(
+    # Create Test Cases - Exploratory Session Template
+    def create_test_case_est(
         self,
         project_key: str,
         module_key: str,
         title: str,
+        description: typing.Optional[str] = None,
+        refrence: typing.Optional[str] = None,
+        estimate: typing.Optional[str] = None,
+        precondition: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
     ) -> httpx.Response:
-        """Create a new Test Cases in your project.
+        """Create a new Test Cases (Exploratory Session Template) in your project.
 
         Args:
             - project_key (Query): Your ID / Project Key / Value under which the Module to be created
             - module_key (Query): Provide the section/module key for under which the test case should be created
             - title (Query): Title of the test case
+            - description (Query, optional): Description of the test case
+            - refrence (Query, optional): Reference of the test case
+            - estimate (Query, optional): Estimate of the test case
+            - precondition (Query, optional): Precondition of the test case
             - page (Query, optional): Pagination page number
 
         Returns:
@@ -203,6 +211,10 @@ class TestCases(QABase):
             "projectKey": project_key,
             "sectionKey": module_key,
             "caseTitle": title,
+            "description": description,
+            "refrence": refrence,
+            "estimate": estimate,
+            "precondition": precondition,
             "page": page,
         }
         clean_params = QABase._get_clean_params(params)
@@ -210,5 +222,105 @@ class TestCases(QABase):
         return self._request(
             method="post",
             end_point="testCase",
+            params=clean_params,
+        )
+
+    # Create Test Cases - Test Case (Text) Template
+    def create_test_case_text(
+        self,
+        project_key: str,
+        module_key: str,
+        title: str,
+        steps: typing.Optional[str] = None,
+        expected_result: typing.Optional[str] = None,
+        description: typing.Optional[str] = None,
+        refrence: typing.Optional[str] = None,
+        estimate: typing.Optional[str] = None,
+        precondition: typing.Optional[str] = None,
+        page: typing.Optional[int] = None,
+    ) -> httpx.Response:
+        """Create a new Test Cases (Test Case (Text) Template) in your project.
+
+        Args:
+            - project_key (Query): Your ID / Project Key / Value under which the Module to be created
+            - module_key (Query): Provide the section/module key for under which the test case should be created
+            - title (Query): Title of the test case
+            - steps (Query, optional): Steps of the test case
+            - expected_result (Query, optional): Expected Result of the test case
+            - description (Query, optional): Description of the test case
+            - refrence (Query, optional): Reference of the test case
+            - estimate (Query, optional): Estimate of the test case
+            - precondition (Query, optional): Precondition of the test case
+            - page (Query, optional): Pagination page number
+
+        Returns:
+            Response: returns the result of type httpx.Response
+        """
+        params = {
+            "projectKey": project_key,
+            "sectionKey": module_key,
+            "caseTitle": title,
+            "steps": steps,
+            "expected_result": expected_result,
+            "description": description,
+            "reference": refrence,
+            "estimate": estimate,
+            "precondition": precondition,
+            "page": page,
+        }
+        clean_params = QABase._get_clean_params(params)
+
+        return self._request(
+            method="post",
+            end_point="testCase/text",
+            params=clean_params,
+        )
+
+    # Create Test Cases - BDD Template (Feature Script)
+    def create_test_case_bdd(
+        self,
+        project_key: str,
+        module_key: str,
+        title: str,
+        feature_script: typing.Optional[str] = None,
+        description: typing.Optional[str] = None,
+        refrence: typing.Optional[str] = None,
+        estimate: typing.Optional[str] = None,
+        precondition: typing.Optional[str] = None,
+        page: typing.Optional[int] = None,
+    ) -> httpx.Response:
+        """Create a new Test Cases (BDD Template (Feature Script)) in your project.
+
+        Args:
+            - project_key (Query): Your ID / Project Key / Value under which the Module to be created
+            - module_key (Query): Provide the section/module key for under which the test case should be created
+            - title (Query): Title of the test case
+            - feature_script (Query, optional): Feature Script - Example:
+                        Scenario 1: User successfully creates a LinkedIn Account GIVEN John is on the LinkedIn Registration page WHEN he enters all required registration fields THEN a LinkedIn account is created
+            - description (Query, optional): Description of the test case
+            - refrence (Query, optional): Reference of the test case
+            - estimate (Query, optional): Estimate of the test case
+            - precondition (Query, optional): Precondition of the test case
+            - page (Query, optional): Pagination page number
+
+        Returns:
+            Response: returns the result of type httpx.Response
+        """
+        params = {
+            "projectKey": project_key,
+            "sectionKey": module_key,
+            "caseTitle": title,
+            "feature_script": feature_script,
+            "description": description,
+            "reference": refrence,
+            "estimate": estimate,
+            "precondition": precondition,
+            "page": page,
+        }
+        clean_params = QABase._get_clean_params(params)
+
+        return self._request(
+            method="post",
+            end_point="testCase/bdd",
             params=clean_params,
         )

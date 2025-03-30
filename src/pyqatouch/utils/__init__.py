@@ -1,4 +1,5 @@
 # pylint: disable=missing-module-docstring
+from ._decorators import deprecated_endpoint, unofficial_endpoint
 from ._enums import (
     DefectEnvironment,
     DefectPriority,
@@ -24,6 +25,9 @@ from ._settings import (
 )
 
 __all__ = [
+    # _decorators
+    "unofficial_endpoint",
+    "deprecated_endpoint",
     # _enums
     "DefectEnvironment",
     "DefectPriority",
