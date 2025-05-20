@@ -190,7 +190,8 @@ class QABase:
         else:
             raise QATouchAPIError(f"Unexpected error: {response.status_code} - {response.text}")
 
-    def _get_progress(self) -> Progress:
+    @classmethod
+    def _get_progress(cls) -> Progress:
         """Get arich progress bar
         Returns:
             Progress (rich.Progress): retun a progress bar to be used for upload/download of files

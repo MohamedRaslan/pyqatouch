@@ -1,8 +1,10 @@
 import asyncio
 import json
-import os
 import typing
 import urllib
+import os
+
+dir_path = f"{os.path.dirname(os.path.realpath(__file__))}/.."
 
 import httpx
 from httpx import Response
@@ -34,7 +36,7 @@ def print_response(res: Response) -> None:
 # Define your variables
 projectKey = "JLGp"  # Your project key
 testRunKey = "vw8Ml"
-resultKey = "dyXxdd"
+resultKey = "qzM143"
 domain = str(os.environ.get("QATOUCH_DOMAIN"))
 api_token = str(os.environ.get("QATOUCH_API_TOKEN"))
 status = "PASSED"
@@ -42,13 +44,8 @@ comments = "Comment by QATouch"
 timeSpent = "00:00:30"
 # List of file paths to upload
 file_paths: typing.List[str] = [
-    # "D:/TestMECA/Others/pyqatouch/test.pdf",  # Replace with your actual file paths
-    # "D:/TestMECA/Others/pyqatouch/test0.pdf",  # Replace with your actual file paths
-    "D:/MohamedRaslan/pyqatouch/test.pdf",  # Replace with your actual file paths
-    # "D:/MohamedRaslan/pyqatouch/test0.pdf",  # Replace with your actual file paths
-    "D:/MohamedRaslan/pyqatouch/test.jpg",  # Replace with your actual file paths
-    # "D:/MohamedRaslan/pyqatouch/test1.pdf",  # Replace with your actual file paths
-    #    "D:/MohamedRaslan/pyqatouch/test2.pdf",  # Replace with your actual file paths
+    f"{dir_path}/test.pdf",  # Replace with your actual file paths
+    f"{dir_path}/test.jpg",  # Replace with your actual file paths
 ]
 
 # API endpoint
@@ -114,7 +111,25 @@ if __name__ == "__main__":
         )
         print_response(res)
         """
-        qatouch.projects._delete_project("ssssssssfsf", archive=True)
+        print("======================")
+        res = qatouch.projects.get_list()
+        print("Projects: ", res.json())
+        # print_response(res)
+        print("======================")
+        res = qatouch.workspaces.get_list()
+        print("Workspaces: ", res.json())
+        print("======================")
+        res = qatouch.testruns.add_results(
+            project_key=projectKey,
+            status=status,
+            testrun_key=testRunKey,
+            run_results=[resultKey],
+            files_paths=file_paths,
+            comments=comments,
+            time_spent=timeSpent,
+        )
+        print_response(res)
+        # qatouch.projects._delete_project("ssssssssfsf", archive=True)
         # res = qatouch.projects.create_new_project("pyqtouch project 1")
         # res = qatouch.projects.get_project_summary(project_key="K92n")
         # res = qatouch.projects.get_list()

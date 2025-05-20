@@ -14,22 +14,6 @@ class Releases(QABase):
         Releases: object with all the available functionality related to releases
     """
 
-    # Create Project
-    def create_new_project(self, name: str) -> httpx.Response:
-        """Create a new project in your domain.
-
-        Args:
-            name (str): Your project name
-
-        Returns:
-            Response: returns the QA touch response of type httpx.Response
-        """
-        params = {"name": name}
-
-        clean_params = QABase._get_clean_params(params)
-
-        return self._request(method="post", end_point="project", params=clean_params)
-
     # List Releases
     def get_list(
         self,

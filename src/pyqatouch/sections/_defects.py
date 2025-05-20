@@ -128,7 +128,7 @@ class Defects(QABase):
         response: httpx.Response
         files = []
         if files_paths:
-            progress = self._get_progress()
+            progress = QABase._get_progress()
             with progress:
                 files = _append_progress_files(files_paths=files_paths, progress=progress)
                 try:
