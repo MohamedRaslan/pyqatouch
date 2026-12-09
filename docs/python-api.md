@@ -188,6 +188,42 @@ status_id("blocked")  # 3
 status_slug("not applicable")  # "not-applicable"
 ```
 
+## Attachments
+
+```python
+with QATouch() as qatouch:
+    qatouch.attachments.upload_to_result(
+        "DEMO", "vw8Ml", ["r1"], "failed", ["reports/shot.png"], comments="see the screenshot"
+    )
+    for attachment in qatouch.attachments.list_for_run("DEMO", "vw8Ml"):
+        if attachment.url:
+            path = qatouch.attachments.download(attachment.url, "evidence/")
+```
+
+`upload_to_result` and `upload_to_defect` are the two uploads the API supports;
+`upload_to_case` raises with the reason, because QA Touch has no endpoint for
+it. `download` sends the domain headers only to your own host or to
+`qatouch.com`, so a link in a payload cannot collect your api-token.
+
+## Exporting a run as JUnit
+
+```python
+from pyqatouch import QATouch
+
+with QATouch() as qatouch:
+    summary = qatouch.flows.export_junit("DEMO", "vw8Ml", "reports/vw8Ml-junit.xml")
+    print(summary["tests"], summary["failures"], summary["skipped"])
+```
+
+`pyqatouch.to_xml(results)` gives you the XML as a string when the results are
+already in hand. See [CI and JUnit](ci.md#reading-a-run-back-as-junit).
+
+## Async
+
+`AsyncQATouch` awaits the same client on a worker-thread pool, so every section
+is available and the retries, rate limiting and pagination are the same code.
+See [Async](async.md).
+
 ## Errors
 
 ```python

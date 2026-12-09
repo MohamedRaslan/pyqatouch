@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `pyqatouch.export`: write a run back out as JUnit XML (`build_report`,
+  `to_xml`, `write_report`, `ExportSummary`) and `flows.export_junit`, so a QA
+  Touch run can feed a CI dashboard. One `<testsuite>` per module, a
+  `<failure>` for every failed case, and the case code on every test, so the
+  report round-trips through `junit push`.
+- `qatouch.attachments`: the uploads the API actually supports
+  (`upload_to_result`, `upload_to_defect`), a clear error from
+  `upload_to_case` because there is no such endpoint, plus `list_for_run`,
+  `find`, `download` and `download_all` for the attachment references results
+  return. The domain headers go only to your own host or `qatouch.com`.
+- `AsyncQATouch`: every section awaitable, including flows and iteration
+  (`await` for a list, `async for` to stream pages), running the sync client on
+  a bounded worker-thread pool so retries, rate limiting and pagination stay
+  one implementation.
+- CLI: `export`, `attachments upload`, `attachments list` and
+  `attachments download`.
+
 - `qatouch.flows`: `CaseFilter` (a filter language for cases, sent to the API
   where it can be and applied client side where it cannot),
   `filter_cases`, `case_keys`, `create_run_from_filter` (picks

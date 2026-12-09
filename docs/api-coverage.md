@@ -109,6 +109,21 @@ documented behaviour:
 | `POST /testCase/text` | `testcases.create_text()` | - |
 | `POST /testCase/import` | `testcases.import_csv()` | `cases import` |
 
+## Attachments
+
+QA Touch's reference takes files as multipart `file[]` on two endpoints:
+`POST /testRunResults/add/results` (run results) and `POST /defects` (defects).
+It documents nothing that lists, downloads or deletes an attachment, and
+nothing that attaches a file to a test case. The client does not invent one:
+
+| what | where it comes from |
+| --- | --- |
+| `attachments.upload_to_result()` | `POST /testRunResults/add/results` with `file[]` |
+| `attachments.upload_to_defect()` | `POST /defects` with `file[]` |
+| `attachments.list_for_run()` | the attachments the run's results return |
+| `attachments.download(url)` | any URL a payload returned, fetched directly |
+| `attachments.upload_to_case()` | raises: the API has no such endpoint |
+
 ## What the client adds on top
 
 | helper | what it does |
@@ -118,5 +133,8 @@ documented behaviour:
 | `results.push_results` | pick the endpoint, chunk the batch, resolve statuses |
 | `testruns.summary` | counts and pass rate for a run |
 | `projects.find` | resolve a project name to its key |
-| `flows.*` | filter, create a run, push JUnit, report a run |
+| `flows.*` | filter, create a run, push JUnit, export JUnit, report a run |
 | `junit.*` | read a JUnit XML report into `(case, status)` pairs |
+| `export.*` | write a run back out as JUnit XML, one suite per module |
+| `AsyncQATouch` | every section, awaited, on a worker-thread pool |
+| `attachments.*` | uploads the API supports, plus listing and downloading |

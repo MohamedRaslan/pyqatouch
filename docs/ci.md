@@ -34,6 +34,23 @@ jobs:
 `flows report` exits `1` on a red run, so a second step can gate on the pass
 rate.
 
+Or one line, with the reusable action from
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch):
+
+```yaml
+      - uses: MohamedRaslan/pytest-qatouch@v1
+        with:
+          domain: ${{ secrets.QATOUCH_DOMAIN }}
+          api-token: ${{ secrets.QATOUCH_API_TOKEN }}
+          project-key: ${{ vars.QATOUCH_PROJECT }}
+          run-name: "CI ${{ github.ref_name }} #${{ github.run_number }}"
+          filter: mode=automation
+```
+
+It installs the plugin, runs pytest with the right options, creates the run
+and pushes the results. Outputs `run-key` and `pass-rate` are there for a
+later step.
+
 ## GitLab CI
 
 ```yaml
@@ -98,6 +115,25 @@ qatouch.results.push_results(
     results=[("TR0028", "passed"), ("TR0029", "failed")],
 )
 ```
+
+## Reading a run back as JUnit
+
+The other direction, when QA Touch is the source of truth and a dashboard wants
+JUnit XML:
+
+```shell
+pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
+```
+
+```python
+with QATouch() as qatouch:
+    print(qatouch.flows.export_junit("Payments", "vw8Ml", "reports/vw8Ml-junit.xml"))
+```
+
+One `<testsuite>` per module, a `<failure>` for every failed case with its
+comments as the message, a `<skipped>` for everything that is not a pass or a
+fail. The report round-trips: the exported case codes are what `junit push`
+looks for.
 
 ## Status mapping
 

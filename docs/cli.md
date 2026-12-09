@@ -151,6 +151,44 @@ run already exists; use `flows push-junit` when it does not.
 
 `statuses list` prints the statuses your domain uses, with their numeric ids.
 
+### export
+
+| command | flags |
+| --- | --- |
+| `export` | `--project`, `--run`, `--out` (`-` for stdout, default `RUN-junit.xml`), `--suite-name`, `--max-pages` |
+
+`export` writes a run as JUnit XML, one `<testsuite>` per module, so a CI
+dashboard can show a QA Touch run next to the job that produced it. Each test
+case is named after its case code and carries a `qatouch` property, so
+`junit push` reads the file back without a `--map`.
+
+```shell
+pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
+pyqatouch export --project Payments --run vw8Ml --out - | head -20
+```
+
+### attachments
+
+| command | flags |
+| --- | --- |
+| `attachments upload` | `--project`, `--file` (repeatable), `--target result|defect|case`, `--run`, `--result`, `--status`, `--comments`, `--time-spent`, `--priority`, `--summary`, `--dry-run` |
+| `attachments list` | `--project`, `--run`, `--max-pages` |
+| `attachments download` | `URL`, `--out` (directory), `--name` |
+
+QA Touch takes files on two endpoints only: `POST /testRunResults/add/results`
+and `POST /defects`. There is no endpoint that attaches a file to a test case
+and none that lists or downloads one, so `attachments list` reads the run's
+results and collects the references they carry, and `attachments download`
+fetches a URL you already have. `--target case` stops with that explanation
+instead of pretending.
+
+```shell
+pyqatouch attachments upload --project Payments --run vw8Ml --result r1 \
+    --status failed --file reports/shot.png
+pyqatouch attachments list --project Payments --run vw8Ml
+pyqatouch attachments download "https://acme.qatouch.com/files/shot.png" --out evidence
+```
+
 ## Filter flags
 
 `cases filter`, `flows create-run` and `flows push-junit` share one filter
@@ -190,6 +228,9 @@ pyqatouch flows push-junit reports/junit.xml --project Payments \
 
 # gate a pipeline on the result
 pyqatouch flows report --project Payments --run vw8Ml
+
+# hand the run to a CI dashboard as JUnit XML
+pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
 ```
 
 !!! example "Demo slot: CLI tour"

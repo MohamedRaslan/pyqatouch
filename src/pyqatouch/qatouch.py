@@ -22,6 +22,7 @@ from pyqatouch.exceptions import (
 from pyqatouch.flows import Flows
 from pyqatouch.ratelimit import RateLimiter
 from pyqatouch.sections import (
+    Attachments,
     Defects,
     Modules,
     Projects,
@@ -133,6 +134,7 @@ class QATouch:
 
         self.projects = Projects(self)
         self.testcases = TestCases(self)
+        self.attachments = Attachments(self)
         self.modules = Modules(self)
         self.testruns = TestRuns(self)
         self.testplans = TestPlans(self)
@@ -152,6 +154,11 @@ class QATouch:
     def http_client(self) -> httpx.Client:
         """The underlying httpx client, for advanced use."""
         return self._client
+
+    @property
+    def auth_headers(self) -> dict[str, str]:
+        """The headers every QA Touch request carries, as a copy."""
+        return dict(self._headers)
 
     def _fetch_statuses(self) -> typing.Any:
         return self.testruns.get_statuses()

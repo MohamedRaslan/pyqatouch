@@ -35,6 +35,9 @@ EPILOG = """examples:
       --run-name "Nightly" --filter mode=automation
   pyqatouch results update-many --project DEMO --run vw8Ml \\
       --result TR0028=passed --result TR0029=failed --dry-run
+  pyqatouch export --project DEMO --run vw8Ml --out reports/vw8Ml-junit.xml
+  pyqatouch attachments upload --project DEMO --run vw8Ml --result r1 \\
+      --status failed --file reports/shot.png
 """
 
 
@@ -392,6 +395,69 @@ def build_parser() -> argparse.ArgumentParser:
         report_parser = _leaf(reports_sub, kind, help_text, "reports", parents)
         report_parser.add_argument("--project", required=True, help="project key or name")
         report_parser.set_defaults(report_kind=kind)
+
+    # export ---------------------------------------------------------
+    export_parser = _leaf(top, "export", "write a run as JUnit XML", "export", parents)
+    export_parser.add_argument("--project", required=True, help="project key or name")
+    export_parser.add_argument("--run", required=True, help="test run key")
+    export_parser.add_argument(
+        "--out", help="output file, or - for stdout (default: RUN-junit.xml)"
+    )
+    export_parser.add_argument("--suite-name", help="report name (default: PROJECT RUN)")
+    export_parser.add_argument("--max-pages", type=int, default=50)
+
+    # attachments ----------------------------------------------------
+    attachments = top.add_parser(
+        "attachments", help="files on run results and defects", parents=parents
+    )
+    attachments_sub = attachments.add_subparsers(dest="subcommand", metavar="action")
+
+    att_upload = _leaf(
+        attachments_sub,
+        "upload",
+        "upload files to a result or a defect",
+        "attachments upload",
+        parents,
+    )
+    att_upload.add_argument(
+        "--target",
+        choices=["result", "defect", "case"],
+        default="result",
+        help="what the files hang off (default: result)",
+    )
+    att_upload.add_argument("--project", required=True)
+    att_upload.add_argument("--file", action="append", required=True, help="file (repeatable)")
+    att_upload.add_argument("--run", help="test run key (target result)")
+    att_upload.add_argument("--result", action="append", help="run result key (repeatable)")
+    att_upload.add_argument("--status", help="status to set with the upload")
+    att_upload.add_argument("--comments")
+    att_upload.add_argument("--time-spent", help="e.g. 00:00:30")
+    att_upload.add_argument("--priority", help="defect priority (target defect)")
+    att_upload.add_argument("--summary", help="defect summary (target defect)")
+    att_upload.add_argument("--case", help="test case key (target case)")
+    att_upload.add_argument("--dry-run", action="store_true")
+
+    att_list = _leaf(
+        attachments_sub,
+        "list",
+        "attachments the results of a run carry",
+        "attachments list",
+        parents,
+    )
+    att_list.add_argument("--project", required=True)
+    att_list.add_argument("--run", required=True)
+    att_list.add_argument("--max-pages", type=int, default=50)
+
+    att_download = _leaf(
+        attachments_sub,
+        "download",
+        "download one attachment to a directory",
+        "attachments download",
+        parents,
+    )
+    att_download.add_argument("url", help="attachment URL, as the API returned it")
+    att_download.add_argument("--out", help="directory to write into (default: .)")
+    att_download.add_argument("--name", help="filename to use instead of the server's")
 
     # flows ----------------------------------------------------------
     flows = top.add_parser("flows", help="multi-step operations", parents=parents)

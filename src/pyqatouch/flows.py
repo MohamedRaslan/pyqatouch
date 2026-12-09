@@ -25,6 +25,7 @@ import typing
 from dataclasses import dataclass, field, replace
 
 from pyqatouch.exceptions import QATouchValidationError
+from pyqatouch.export import write_report
 from pyqatouch.junit import parse_junit, to_results
 from pyqatouch.models import Record, extract_items
 from pyqatouch.utils import chunked
@@ -430,6 +431,34 @@ class Flows:
         return plan
 
     # -- CI -------------------------------------------------------------
+    def export_junit(
+        self,
+        project: str,
+        run_key: str,
+        destination: str,
+        *,
+        suite_name: str | None = None,
+        max_pages: int | None = None,
+    ) -> dict[str, typing.Any]:
+        """Write a run's results as JUnit XML, for a CI dashboard.
+
+        The other direction of :meth:`push_junit`: read the run back and write
+        a report any JUnit consumer understands. Exported cases carry their
+        case code, so ``junit push`` can read the file back without a mapping.
+        """
+        project_key = self.project_key(project)
+        results = list(
+            self._qatouch.testruns.iter_results(project_key, run_key, max_pages=max_pages)
+        )
+        summary = write_report(
+            results,
+            destination,
+            suite_name=suite_name or f"{project_key} {run_key}",
+            project_key=project_key,
+            run_key=run_key,
+        )
+        return {**summary.to_dict(), "project": project_key, "run": run_key}
+
     def push_junit(
         self,
         project: str,

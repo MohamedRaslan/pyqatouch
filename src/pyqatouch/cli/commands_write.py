@@ -398,6 +398,65 @@ def cmd_junit_push(ctx: Context, args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------- attachments
+def cmd_attachments_upload(ctx: Context, args: argparse.Namespace) -> int:
+    project_key = ctx.resolve_project(args.project)
+    client = ctx.client()
+    files = client.attachments.check_files(args.file)
+
+    if args.target == "case":
+        client.attachments.upload_to_case(project_key, args.case or "", files)
+        return 2  # pragma: no cover - upload_to_case always raises
+
+    if args.target == "result":
+        missing = [
+            flag
+            for flag, value in (
+                ("--run", args.run),
+                ("--result", args.result),
+                ("--status", args.status),
+            )
+            if not value
+        ]
+        if missing:
+            raise QATouchValidationError("--target result needs " + ", ".join(missing))
+        if args.dry_run:
+            render.warn(
+                ctx.console,
+                f"would upload {len(files)} file(s) to {len(args.result)} result(s) "
+                f"in run {args.run} with status {args.status}",
+            )
+            return 0
+        record = client.attachments.upload_to_result(
+            project_key,
+            args.run,
+            args.result,
+            args.status,
+            files,
+            comments=args.comments,
+            time_spent=args.time_spent,
+        )
+        render.emit_record(record, ctx.console, json_mode=ctx.json_mode, title="Result updated")
+        return 0
+
+    missing = [
+        flag
+        for flag, value in (("--priority", args.priority), ("--summary", args.summary))
+        if not value
+    ]
+    if missing:
+        raise QATouchValidationError("--target defect needs " + ", ".join(missing))
+    if args.dry_run:
+        render.warn(
+            ctx.console,
+            f"would file defect {args.summary!r} ({args.priority}) with {len(files)} file(s)",
+        )
+        return 0
+    defect = client.attachments.upload_to_defect(project_key, args.priority, args.summary, files)
+    render.emit_record(defect, ctx.console, json_mode=ctx.json_mode, title="Filed defect")
+    return 0
+
+
 WRITE_HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = {
     "config init": cmd_config_init,
     "projects create": cmd_projects_create,
@@ -416,6 +475,7 @@ WRITE_HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] =
     "requirements create-doc": cmd_requirements_create_doc,
     "requirements create": cmd_requirements_create,
     "junit push": cmd_junit_push,
+    "attachments upload": cmd_attachments_upload,
 }
 
 __all__ = ["RESULT_COLUMNS", "WRITE_HANDLERS"]

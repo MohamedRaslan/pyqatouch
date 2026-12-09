@@ -8,6 +8,8 @@ import typing
 
 from pyqatouch.cli import render
 from pyqatouch.cli.context import Context
+from pyqatouch.exceptions import QATouchValidationError
+from pyqatouch.export import to_xml, write_report
 from pyqatouch.models import Record
 
 PROJECT_COLUMNS: list[render.Column] = [
@@ -553,6 +555,65 @@ def cmd_reports(ctx: Context, args: argparse.Namespace) -> int:
     return 0
 
 
+# --------------------------------------------------------------- export
+def cmd_export(ctx: Context, args: argparse.Namespace) -> int:
+    project_key = ctx.resolve_project(args.project)
+    results = list(
+        ctx.client().testruns.iter_results(project_key, args.run, max_pages=args.max_pages)
+    )
+    if not results:
+        raise QATouchValidationError(f"run {args.run} in {project_key} has no results to export")
+    suite_name = args.suite_name or f"{project_key} {args.run}"
+    options = {"suite_name": suite_name, "project_key": project_key, "run_key": args.run}
+
+    if args.out == "-":
+        ctx.console.print(to_xml(results, **options), markup=False, highlight=False, soft_wrap=True)
+        return 0
+
+    summary = write_report(results, args.out or f"{args.run}-junit.xml", **options)
+    if ctx.json_mode:
+        render.emit_json(summary.to_dict(), ctx.console)
+    else:
+        render.success(
+            ctx.console,
+            f"wrote {summary.tests} test(s) in {summary.suites} suite(s) to {summary.path} "
+            f"({summary.failures} failed, {summary.skipped} skipped)",
+        )
+    return 0
+
+
+# ---------------------------------------------------------- attachments
+ATTACHMENT_COLUMNS: list[render.Column] = [
+    ("name", ("name",)),
+    ("size", ("size",)),
+    ("source", ("source",)),
+    ("url", ("url",)),
+]
+
+
+def cmd_attachments_list(ctx: Context, args: argparse.Namespace) -> int:
+    project_key = ctx.resolve_project(args.project)
+    found = ctx.client().attachments.list_for_run(project_key, args.run, max_pages=args.max_pages)
+    render.emit_records(
+        [Record(attachment.to_dict()) for attachment in found],
+        ATTACHMENT_COLUMNS,
+        ctx.console,
+        json_mode=ctx.json_mode,
+        title=f"Attachments in run {args.run}",
+        empty="The results of this run carry no attachments.",
+    )
+    return 0
+
+
+def cmd_attachments_download(ctx: Context, args: argparse.Namespace) -> int:
+    path = ctx.client().attachments.download(args.url, args.out, filename=args.name)
+    if ctx.json_mode:
+        render.emit_json({"path": str(path), "url": args.url}, ctx.console)
+    else:
+        render.success(ctx.console, f"downloaded {args.url} to {path}")
+    return 0
+
+
 READ_HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = {
     "config show": cmd_config_show,
     "config path": cmd_config_path,
@@ -587,4 +648,7 @@ READ_HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = 
     "requirements documents": cmd_requirements_documents,
     "workspaces list": cmd_workspaces_list,
     "reports": cmd_reports,
+    "export": cmd_export,
+    "attachments list": cmd_attachments_list,
+    "attachments download": cmd_attachments_download,
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pyqatouch.sections.attachments import Attachments
 from pyqatouch.sections.defects import Defects
 from pyqatouch.sections.modules import Modules
 from pyqatouch.sections.projects import Projects
@@ -15,6 +16,7 @@ from pyqatouch.sections.testruns import TestRuns
 from pyqatouch.sections.workspaces import Workspaces
 
 __all__ = [
+    "Attachments",
     "Defects",
     "Modules",
     "Projects",

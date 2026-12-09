@@ -41,6 +41,7 @@ nav:
   - Home: index.md
   - Quickstart: quickstart.md
   - Python API: python-api.md
+  - Async: async.md
   - Flows: flows.md
   - CLI: cli.md
   - CI and JUnit: ci.md

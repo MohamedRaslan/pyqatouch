@@ -527,3 +527,175 @@ def test_runs_results_for_release(fake: FakeQATouch, capsys: typing.Any) -> None
     assert code == 0
     assert "TR0001" in out
     assert fake.last("GET").param("status") is None
+
+
+# ------------------------------------------------------------------ export
+@pytest.mark.usefixtures("env_credentials")
+def test_export_writes_a_junit_file(
+    fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any
+) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/vw8Ml",
+        {
+            "data": [
+                {"result_key": "r1", "case_code": "TR0028", "status": "Passed"},
+                {"result_key": "r2", "case_code": "TR0029", "status": "Failed"},
+            ],
+            "meta": {"last_page": 1},
+        },
+    )
+    target = tmp_path / "vw8Ml.xml"
+
+    code, out = run(["export", "--project", "DEMO", "--run", "vw8Ml", "--out", str(target)], capsys)
+
+    assert code == 0
+    assert target.exists()
+    assert "2 test(s)" in out
+    assert "TR0028" in target.read_text()
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_export_to_stdout(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/vw8Ml",
+        {"data": [{"result_key": "r1", "case_code": "TR0028", "status": "Passed"}]},
+    )
+
+    code, out = run(["export", "--project", "DEMO", "--run", "vw8Ml", "--out", "-"], capsys)
+
+    assert code == 0
+    assert out.startswith("<?xml")
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_export_refuses_an_empty_run(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add("GET", "/testRunResults/DEMO/vw8Ml", {"data": []})
+    code, out = run(["export", "--project", "DEMO", "--run", "vw8Ml"], capsys)
+    assert code == 2
+    assert "no results to export" in out
+
+
+# ------------------------------------------------------------- attachments
+@pytest.mark.usefixtures("env_credentials")
+def test_attachments_list(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/vw8Ml",
+        {
+            "data": [
+                {
+                    "result_key": "r1",
+                    "attachments": [{"name": "shot.png", "url": "/files/shot.png", "size": 10}],
+                }
+            ],
+            "meta": {"last_page": 1},
+        },
+    )
+
+    code, out = run(["attachments", "list", "--project", "DEMO", "--run", "vw8Ml"], capsys)
+
+    assert code == 0
+    assert "shot.png" in out
+    assert "/files/shot.png" in out
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_attachments_download(fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any) -> None:
+    fake.add_raw("GET", "/files/shot.png", b"png-bytes")
+
+    code, _ = run(
+        ["attachments", "download", f"{fake.url}files/shot.png", "--out", str(tmp_path)], capsys
+    )
+
+    assert code == 0
+    assert (tmp_path / "shot.png").read_bytes() == b"png-bytes"
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_attachments_upload_to_a_result(
+    fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any
+) -> None:
+    fake.add("POST", "/testRunResults/add/results", {"success": True})
+    shot = tmp_path / "shot.png"
+    shot.write_bytes(b"bytes")
+
+    code, _ = run(
+        [
+            "attachments",
+            "upload",
+            "--project",
+            "DEMO",
+            "--run",
+            "vw8Ml",
+            "--result",
+            "r1",
+            "--status",
+            "failed",
+            "--file",
+            str(shot),
+        ],
+        capsys,
+    )
+
+    assert code == 0
+    assert 'filename="shot.png"' in fake.last("POST").text
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_attachments_upload_dry_run_sends_nothing(
+    fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any
+) -> None:
+    shot = tmp_path / "shot.png"
+    shot.write_bytes(b"bytes")
+
+    code, out = run(
+        [
+            "attachments",
+            "upload",
+            "--project",
+            "DEMO",
+            "--run",
+            "vw8Ml",
+            "--result",
+            "r1",
+            "--status",
+            "failed",
+            "--file",
+            str(shot),
+            "--dry-run",
+        ],
+        capsys,
+    )
+
+    assert code == 0
+    assert "would upload 1 file(s)" in out
+    assert fake.calls("POST") == []
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_attachments_upload_to_a_case_explains_the_gap(
+    fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any
+) -> None:
+    shot = tmp_path / "shot.png"
+    shot.write_bytes(b"bytes")
+
+    code, out = run(
+        [
+            "attachments",
+            "upload",
+            "--target",
+            "case",
+            "--project",
+            "DEMO",
+            "--case",
+            "CASEaSaD",
+            "--file",
+            str(shot),
+        ],
+        capsys,
+    )
+
+    assert code == 2
+    assert "no endpoint" in out

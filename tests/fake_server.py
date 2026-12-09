@@ -44,6 +44,14 @@ class RecordedRequest:
         return self.body.decode("utf-8", errors="replace")
 
 
+@dataclass
+class RawBody:
+    """A response body that is sent as-is instead of being JSON encoded."""
+
+    data: bytes
+    content_type: str = "application/octet-stream"
+
+
 Response = tuple[int, typing.Any]
 Route = typing.Callable[[RecordedRequest], Response]
 
@@ -84,6 +92,23 @@ class FakeQATouch:
     ) -> None:
         """Register a fixed response for one route, with optional headers."""
         self._routes[(method.upper(), route)] = (status, payload, dict(headers or {}))
+
+    def add_raw(
+        self,
+        method: str,
+        route: str,
+        body: bytes,
+        *,
+        status: int = 200,
+        content_type: str = "application/octet-stream",
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        """Register a route that answers with raw bytes, e.g. a file download."""
+        self._routes[(method.upper(), route)] = (
+            status,
+            RawBody(body, content_type),
+            dict(headers or {}),
+        )
 
     def add_handler(self, method: str, route: str, handler: Route) -> None:
         """Register a callable that returns ``(status, payload)``."""
@@ -135,9 +160,14 @@ class _Handler(BaseHTTPRequestHandler):
         result = fake.resolve(self.command, request.route, request)
         status, payload = result[0], result[1]
         headers: dict[str, str] = result[2] if len(result) > 2 else {}
-        data = json.dumps(payload if payload is not None else {}).encode("utf-8")
+        if isinstance(payload, RawBody):
+            data = payload.data
+            content_type = payload.content_type
+        else:
+            data = json.dumps(payload if payload is not None else {}).encode("utf-8")
+            content_type = "application/json"
         self.send_response(status)
-        self.send_header("content-type", "application/json")
+        self.send_header("content-type", content_type)
         for name, value in headers.items():
             self.send_header(name, value)
         self.send_header("content-length", str(len(data)))

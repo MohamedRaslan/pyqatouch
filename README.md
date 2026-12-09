@@ -16,8 +16,9 @@ All 48 endpoints in the public QA Touch API reference are covered: projects,
 test cases, modules, releases, test plans, test runs, run results, defects,
 requirements, workspaces. On top of the endpoints you get the things a test
 suite actually needs: automatic pagination, retries with backoff, a rate
-limiter that listens to `429`, a JUnit bridge for CI, filters that select the
-cases a run should contain, and a CLI with the same reach as the library.
+limiter that listens to `429`, a JUnit bridge that works in both directions,
+filters that select the cases a run should contain, an awaitable client for
+async programs, and a CLI with the same reach as the library.
 
 ## Why this one
 
@@ -30,6 +31,12 @@ cases a run should contain, and a CLI with the same reach as the library.
   resolve against the ids your domain actually uses, a renamed test fails the
   push instead of silently dropping a result, and `flows report` exits `1` when
   the run is red.
+- **Both directions of JUnit.** `flows push-junit` turns a CI report into QA
+  Touch results; `export` writes a run back out as JUnit XML for a dashboard,
+  with the case codes intact so the file round-trips.
+- **Async where you need it.** `AsyncQATouch` makes every section awaitable,
+  with the same retries, rate limiter and pagination, so a CI job can push
+  results without blocking its event loop.
 - **Tested without a network.** The suite runs against a local fake of the QA
   Touch API, so it is fast and hermetic.
 
@@ -212,7 +219,7 @@ handful of endpoints QA Touch answers but does not document.
 
 ```shell
 uv sync
-uv run pytest                 # 219 tests against a fake QA Touch API
+uv run pytest                 # 300+ tests against a fake QA Touch API
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
@@ -232,23 +239,18 @@ uv run python scripts/demo_offline.py
 ## Status and roadmap
 
 Shipped in this branch: full endpoint coverage, `flows`, the adaptive rate
-limiter, the filter language, the CLI to parity, this documentation, and the
-Pages and PyPI workflows.
+limiter, the filter language, the CLI to parity, the async client, attachments,
+JUnit export, this documentation, and the Pages and PyPI workflows.
 
 Next, in the order that makes sense:
 
 1. **Release 0.2.0**: tag it, publish to TestPyPI, then PyPI.
-2. **`pytest-qatouch` 1.0**: the plugin currently asks for a test run key; with
-   `flows.create_run_from_filter` it can create the run itself, and with
-   `flows.report_run` it can fail the session when QA Touch says the run is red.
+2. **`pytest-qatouch` 1.0**: the plugin now creates the run itself and ships a
+   reusable GitHub Action, so a pipeline is one `uses:` line.
 3. **Recorded demos**: the slots and the English scripts are ready in
    [docs/demos.md](docs/demos.md).
-4. **Async client**: the sections are thin enough that an `httpx.AsyncClient`
-   twin is mechanical, and the rate limiter is already thread safe.
-5. **Attachments everywhere**: `defects.create` and `results.add_results` take
-   files today; a small `--attachment` on more commands would cover the rest.
-6. **A GitHub Action**: a composite action wrapping `flows push-junit` so a
-   pipeline needs three lines instead of a `run:` block.
+4. **Attachments beyond results and defects**: the API takes files on those two
+   endpoints only, so anything more has to start on the QA Touch side.
 
 ## Contributing
 
