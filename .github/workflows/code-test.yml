@@ -31,8 +31,6 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    env:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -48,13 +46,9 @@ jobs:
         run: uv sync --all-extras --dev --python ${{ matrix.python-version }}
       - name: Test
         run: uv run pytest --cov=pyqatouch --cov-report=xml --cov-report=term-missing
-      - name: Upload coverage
-        if: matrix.python-version == '3.12' && env.CODECOV_TOKEN != ''
-        uses: codecov/codecov-action@v4
-        with:
-          files: ./.quality/reports/coverage/PyQAtouch-Coverage.xml
-          token: ${{ env.CODECOV_TOKEN }}
-          fail_ci_if_error: false
+      - name: Add coverage to job summary
+        if: matrix.python-version == '3.12'
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   build:
     runs-on: ubuntu-latest
