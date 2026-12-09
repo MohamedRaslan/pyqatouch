@@ -24,8 +24,22 @@ PROJECTS = [
 ]
 
 CASES = [
-    {"case_key": "TC1", "title": "Login with a valid password", "priority": "High"},
-    {"case_key": "TC2", "title": "Login is blocked after 5 attempts", "priority": "Medium"},
+    {
+        "case_key": "TC1",
+        "title": "Login with a valid password",
+        "priority": "High",
+        "module_key": "M1",
+        "tags": "smoke,nightly",
+        "status": "Untested",
+    },
+    {
+        "case_key": "TC2",
+        "title": "Login is blocked after 5 attempts",
+        "priority": "Medium",
+        "module_key": "M1",
+        "tags": "smoke",
+        "status": "Passed",
+    },
 ]
 
 
@@ -54,6 +68,7 @@ def main_demo():
         [{"id": 1, "status": "Passed"}, {"id": 5, "status": "Failed"}],
     )
     server.add("PATCH", "/testRunResults/status/multiple", {"success": True})
+    server.add("POST", "/testRun/specific", {"testrun_key": "TR2"})
 
     os.environ["QATOUCH_DOMAIN"] = "acme"
     os.environ["QATOUCH_API_TOKEN"] = "demo-token"
@@ -99,6 +114,41 @@ def main_demo():
         main(
             ["results", "update-many", "--project", "PAY", "--run", "TR1", "--result", "TR1=passed"]
         )
+
+        banner('cases filter --project PAY --filter "tag=smoke title~login"')
+        main(["cases", "filter", "--project", "PAY", "--filter", "tag=smoke title~login"])
+
+        banner('flows create-run --project PAY --name "Nightly" --filter "tag=smoke" --dry-run')
+        main(
+            [
+                "flows",
+                "create-run",
+                "--project",
+                "PAY",
+                "--name",
+                "Nightly",
+                "--filter",
+                "tag=smoke",
+                "--dry-run",
+            ]
+        )
+
+        banner('flows create-run --project PAY --name "Nightly" --filter "tag=smoke"')
+        main(
+            [
+                "flows",
+                "create-run",
+                "--project",
+                "PAY",
+                "--name",
+                "Nightly",
+                "--filter",
+                "tag=smoke",
+            ]
+        )
+
+        banner("flows report --project PAY --run TR1")
+        main(["flows", "report", "--project", "PAY", "--run", "TR1"])
     finally:
         server.stop()
 

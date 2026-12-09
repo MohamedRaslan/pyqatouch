@@ -15,13 +15,18 @@ from pyqatouch.exceptions import (
     QATouchServerError,
     QATouchValidationError,
 )
+from pyqatouch.flows import CaseFilter, FlowPlan, Flows
 from pyqatouch.models import Page, Record
 from pyqatouch.qatouch import QATouch
+from pyqatouch.ratelimit import RateLimiter
 from pyqatouch.statuses import STATUS_IDS, canonical_name, status_id, status_slug
 from pyqatouch.utils import configure_logging
 
 __all__ = [
     "STATUS_IDS",
+    "CaseFilter",
+    "FlowPlan",
+    "Flows",
     "Page",
     "QATouch",
     "QATouchAPIError",
@@ -33,6 +38,7 @@ __all__ = [
     "QATouchRateLimitError",
     "QATouchServerError",
     "QATouchValidationError",
+    "RateLimiter",
     "Record",
     "Settings",
     "__version__",

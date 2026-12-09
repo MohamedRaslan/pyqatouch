@@ -342,3 +342,188 @@ def test_verbose_runs_without_noise(fake: FakeQATouch, capsys: typing.Any) -> No
     fake.add("GET", "/getAllProjects", [{"project_key": "DEMO", "name": "Demo"}])
     code, _ = run(["projects", "list", "-v"], capsys)
     assert code == 0
+
+
+# ------------------------------------------------------------------- flows
+@pytest.mark.usefixtures("env_credentials")
+def test_cases_filter_prints_the_matches(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/getAllTestCases/DEMO",
+        {
+            "data": [
+                {"case_key": "C1", "title": "Checkout with a card"},
+                {"case_key": "C2", "title": "Refund"},
+            ],
+            "meta": {"last_page": 1},
+        },
+    )
+
+    code, out = run(["cases", "filter", "--project", "DEMO", "--filter", "title~checkout"], capsys)
+
+    assert code == 0
+    assert "Checkout with a card" in out
+    assert "Refund" not in out
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_cases_filter_json_returns_records(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/getAllTestCases/DEMO",
+        {"data": [{"case_key": "C1", "title": "Checkout"}], "meta": {"last_page": 1}},
+    )
+
+    code, out = run(
+        ["cases", "filter", "--project", "DEMO", "--title-contains", "check", "--json"], capsys
+    )
+
+    assert code == 0
+    assert json.loads(out)[0]["case_key"] == "C1"
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_create_run_dry_run_sends_nothing(fake: FakeQATouch, capsys: typing.Any) -> None:
+    code, out = run(
+        [
+            "flows",
+            "create-run",
+            "--project",
+            "DEMO",
+            "--name",
+            "Nightly",
+            "--case",
+            "C1",
+            "--dry-run",
+        ],
+        capsys,
+    )
+
+    assert code == 0
+    assert "would call testRun/specific" in out
+    assert fake.calls("POST") == []
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_create_run_creates_the_run(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add("POST", "/testRun/specific", {"testrun_key": "RN1"})
+
+    code, out = run(
+        [
+            "flows",
+            "create-run",
+            "--project",
+            "DEMO",
+            "--name",
+            "Nightly",
+            "--case",
+            "C1",
+            "--case",
+            "C2",
+        ],
+        capsys,
+    )
+
+    assert code == 0
+    assert "RN1" in out
+    assert fake.last("POST").params("caseId[]") == ["C1", "C2"]
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_create_run_json_returns_the_plan(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add("POST", "/testRun/specific", {"testrun_key": "RN1"})
+
+    code, out = run(
+        ["flows", "create-run", "--project", "DEMO", "--name", "Nightly", "--case", "C1", "--json"],
+        capsys,
+    )
+
+    assert code == 0
+    payload = json.loads(out)
+    assert payload["run_key"] == "RN1"
+    assert payload["cases"] == 1
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_push_junit_dry_run(
+    fake: FakeQATouch, capsys: typing.Any, tmp_path: typing.Any
+) -> None:
+    report = tmp_path / "junit.xml"
+    report.write_text(JUNIT, encoding="utf-8")
+
+    code, out = run(
+        [
+            "flows",
+            "push-junit",
+            str(report),
+            "--project",
+            "DEMO",
+            "--run-name",
+            "Nightly",
+            "--case",
+            "C1",
+            "--dry-run",
+        ],
+        capsys,
+    )
+
+    assert code == 0
+    assert "nothing sent" in out
+    assert fake.calls("POST") == []
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_report_exits_one_when_the_run_is_red(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/RN1",
+        {
+            "data": [{"case_id": "TR0001", "status": "Failed"}],
+            "meta": {"last_page": 1},
+        },
+    )
+
+    code, out = run(["flows", "report", "--project", "DEMO", "--run", "RN1"], capsys)
+
+    assert code == 1
+    assert "TR0001" in out
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_flows_report_exits_zero_when_green(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/RN1",
+        {"data": [{"case_id": "TR0001", "status": "Passed"}], "meta": {"last_page": 1}},
+    )
+
+    code, _ = run(["flows", "report", "--project", "DEMO", "--run", "RN1"], capsys)
+
+    assert code == 0
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_cases_runs_lists_the_runs_of_a_case(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add("GET", "/getTestRunlist/C1", [{"testrun_key": "RN1", "testrun": "Nightly"}])
+
+    code, out = run(["cases", "runs", "--case", "C1"], capsys)
+
+    assert code == 0
+    assert "Nightly" in out
+
+
+@pytest.mark.usefixtures("env_credentials")
+def test_runs_results_for_release(fake: FakeQATouch, capsys: typing.Any) -> None:
+    fake.add(
+        "GET",
+        "/testRunResults/DEMO/REL1",
+        [{"case_id": "TR0001", "status": "Passed"}],
+    )
+
+    code, out = run(
+        ["runs", "results-for-release", "--project", "DEMO", "--release", "REL1"], capsys
+    )
+
+    assert code == 0
+    assert "TR0001" in out
+    assert fake.last("GET").param("status") is None

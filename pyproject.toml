@@ -37,7 +37,6 @@ classifiers = [
 ]
 dependencies = [
   "httpx>=0.25.2",
-  "pyrate-limiter>=4.0,<5",
   "rich>=13.9.4",
 ]
 
@@ -45,6 +44,7 @@ dependencies = [
 Homepage = "https://github.com/MohamedRaslan/pyqatouch"
 Source = "https://github.com/MohamedRaslan/pyqatouch"
 Tracker = "https://github.com/MohamedRaslan/pyqatouch/issues"
+Documentation = "https://github.com/MohamedRaslan/pyqatouch/tree/main/docs"
 Changelog = "https://github.com/MohamedRaslan/pyqatouch/blob/main/CHANGELOG.md"
 
 [project.scripts]
@@ -52,6 +52,9 @@ pyqatouch = "pyqatouch.cli.main:app"
 qatouch = "pyqatouch.cli.main:app"
 
 [dependency-groups]
+docs = [
+  "mkdocs-material>=9.5",
+]
 dev = [
   "pytest>=7.4.3",
   "pytest-cov>=4.1.0",
@@ -65,7 +68,7 @@ dev = [
 
 [tool.uv]
 package = true
-default-groups = ["dev"]
+default-groups = ["dev", "docs"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyqatouch"]

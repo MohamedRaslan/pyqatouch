@@ -10,7 +10,6 @@ import typing
 from types import TracebackType
 
 import httpx
-from pyrate_limiter import Duration, Limiter, Rate
 
 from pyqatouch._version import __version__
 from pyqatouch.config import Settings, load_settings
@@ -20,6 +19,8 @@ from pyqatouch.exceptions import (
     QATouchError,
     error_from_response,
 )
+from pyqatouch.flows import Flows
+from pyqatouch.ratelimit import RateLimiter
 from pyqatouch.sections import (
     Defects,
     Modules,
@@ -116,10 +117,11 @@ class QATouch:
             "accept": "application/json",
         }
 
-        self._rate_limit = self.settings.rate_limit or DEFAULT_RATE_LIMIT
-        self._limiter = Limiter(Rate(self._rate_limit, Duration.MINUTE))
-        self._time_to_sleep = 60.0 / float(self._rate_limit)
-        self._limiter_key = f"pyqatouch-{self.domain}"
+        self._rate_limit = (
+            DEFAULT_RATE_LIMIT if self.settings.rate_limit is None else self.settings.rate_limit
+        )
+        self._limiter = RateLimiter(self._rate_limit)
+        self._retries = 0
 
         self._client = httpx.Client(
             headers=self._headers,
@@ -140,6 +142,7 @@ class QATouch:
         self.requirements = Requirements(self)
         self.workspaces = Workspaces(self)
         self.reports = Reports(self)
+        self.flows = Flows(self)
         self.statuses = StatusResolver(self._fetch_statuses)
 
     # ------------------------------------------------------------------ #
@@ -153,24 +156,31 @@ class QATouch:
     def _fetch_statuses(self) -> typing.Any:
         return self.testruns.get_statuses()
 
+    @property
+    def rate_limiter(self) -> RateLimiter:
+        """The limiter this client uses, for stats and for tests."""
+        return self._limiter
+
     def _acquire_slot(self) -> None:
-        """Block (briefly) when the client-side rate limit is reached."""
-        try:
-            acquired = bool(self._limiter.try_acquire(self._limiter_key, blocking=False))
-        except Exception:
-            return
-        if acquired:
-            return
-        self.logger.debug("rate limit reached, sleeping %.2fs", self._time_to_sleep)
-        time.sleep(self._time_to_sleep)
-        with contextlib.suppress(Exception):
-            self._limiter.try_acquire(self._limiter_key, blocking=False)
+        """Wait for a slot in the client-side rate limit."""
+        waited = self._limiter.acquire()
+        if waited:
+            self.logger.debug("rate limit reached, waited %.2fs", waited)
 
     def _sleep_backoff(self, attempt: int, retry_after: float | None = None) -> None:
         delay = retry_after if retry_after is not None else self.backoff_factor * (2**attempt)
         delay += random.uniform(0, 0.1)
         self.logger.info("retrying in %.2fs (attempt %s)", delay, attempt + 1)
         time.sleep(delay)
+
+    def stats(self) -> dict[str, typing.Any]:
+        """Requests, retries and rate-limit state, for `doctor` and for logs."""
+        return {
+            "domain": self.domain,
+            "base_url": self.base_url,
+            "retries": self._retries,
+            "rate_limit": self._limiter.stats(),
+        }
 
     @staticmethod
     def _is_retryable_method(method: str) -> bool:
@@ -215,6 +225,7 @@ class QATouch:
                 if attempt >= self.max_retries:
                     raise QATouchConnectionError(f"{method.upper()} {path} failed: {exc}") from exc
                 self._sleep_backoff(attempt)
+                self._retries += 1
                 attempt += 1
                 continue
 
@@ -226,7 +237,16 @@ class QATouch:
                 if raw_retry:
                     with contextlib.suppress(ValueError):
                         retry_after = float(raw_retry)
-                self._sleep_backoff(attempt, retry_after)
+                if response.status_code == 429:
+                    # The API is the authority: drain the bucket, pause every
+                    # caller for as long as it asked, and slow the sustained rate.
+                    delay = self._limiter.throttle(
+                        retry_after, backoff=self.backoff_factor * (2**attempt) or 1.0
+                    )
+                    self.logger.info("throttled by QA Touch, pausing %.2fs", delay)
+                else:
+                    self._sleep_backoff(attempt, retry_after)
+                self._retries += 1
                 attempt += 1
                 continue
 

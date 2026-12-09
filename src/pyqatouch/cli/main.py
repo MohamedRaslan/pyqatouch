@@ -8,6 +8,7 @@ import typing
 
 from pyqatouch._version import __version__
 from pyqatouch.cli import render
+from pyqatouch.cli.commands_flows import FLOW_HANDLERS, add_filter_arguments
 from pyqatouch.cli.commands_read import READ_HANDLERS
 from pyqatouch.cli.commands_write import WRITE_HANDLERS
 from pyqatouch.cli.context import Context
@@ -21,15 +22,19 @@ from pyqatouch.utils import configure_logging
 HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = {
     **READ_HANDLERS,
     **WRITE_HANDLERS,
+    **FLOW_HANDLERS,
 }
 
 EPILOG = """examples:
   pyqatouch doctor
   pyqatouch projects list
-  pyqatouch runs results --project "Payments" --run vw8Ml --all
+  pyqatouch cases filter --project Payments --filter "mode=automation title~checkout"
+  pyqatouch flows create-run --project Payments --name "Nightly" \\
+      --module M1 --mode automation --dry-run
+  pyqatouch flows push-junit reports/junit.xml --project Payments \\
+      --run-name "Nightly" --filter mode=automation
   pyqatouch results update-many --project DEMO --run vw8Ml \\
       --result TR0028=passed --result TR0029=failed --dry-run
-  pyqatouch junit push junit.xml --project DEMO --run vw8Ml
 """
 
 
@@ -145,6 +150,15 @@ def build_parser() -> argparse.ArgumentParser:
     cases_create.add_argument("--steps-file", help="JSON list of {step, expected_result}")
     cases_create.add_argument("--dry-run", action="store_true")
 
+    cases_filter = _leaf(
+        cases_sub, "filter", "cases matching a filter expression", "cases filter", parents
+    )
+    cases_filter.add_argument("--project", required=True)
+    add_filter_arguments(cases_filter)
+
+    cases_runs = _leaf(cases_sub, "runs", "runs that hold a case", "cases runs", parents)
+    cases_runs.add_argument("--case", required=True, help="case key")
+
     cases_import = _leaf(cases_sub, "import", "import test cases from CSV", "cases import", parents)
     cases_import.add_argument("file", help="path to the CSV file")
     cases_import.add_argument("--project", required=True)
@@ -205,6 +219,17 @@ def build_parser() -> argparse.ArgumentParser:
     runs_results.add_argument("--page", type=int)
     runs_results.add_argument("--all", action="store_true")
     runs_results.add_argument("--max-pages", type=int, default=50)
+
+    runs_release = _leaf(
+        runs_sub,
+        "results-for-release",
+        "results for a release",
+        "runs results-for-release",
+        parents,
+    )
+    runs_release.add_argument("--project", required=True)
+    runs_release.add_argument("--release", required=True, help="release (milestone) key")
+    runs_release.add_argument("--status", help="only results with this status")
 
     runs_summary = _leaf(runs_sub, "summary", "counts and pass rate", "runs summary", parents)
     runs_summary.add_argument("--project", required=True)
@@ -367,6 +392,42 @@ def build_parser() -> argparse.ArgumentParser:
         report_parser = _leaf(reports_sub, kind, help_text, "reports", parents)
         report_parser.add_argument("--project", required=True, help="project key or name")
         report_parser.set_defaults(report_kind=kind)
+
+    # flows ----------------------------------------------------------
+    flows = top.add_parser("flows", help="multi-step operations", parents=parents)
+    flows_sub = flows.add_subparsers(dest="subcommand", metavar="action")
+
+    flow_run = _leaf(
+        flows_sub, "create-run", "create a run from filtered cases", "flows create-run", parents
+    )
+    flow_run.add_argument("--project", required=True, help="project key or name")
+    flow_run.add_argument("--name", required=True, help="test run title")
+    flow_run.add_argument("--assign-to", help="user key")
+    flow_run.add_argument("--release", help="release (milestone) key")
+    flow_run.add_argument("--tags", help="comma separated tags")
+    flow_run.add_argument("--dry-run", action="store_true")
+    add_filter_arguments(flow_run)
+
+    flow_junit = _leaf(
+        flows_sub, "push-junit", "create a run and push a JUnit report", "flows push-junit", parents
+    )
+    flow_junit.add_argument("file", help="path to the JUnit XML report")
+    flow_junit.add_argument("--project", required=True)
+    flow_junit.add_argument("--run", help="existing run key (omit to create a run)")
+    flow_junit.add_argument("--run-name", help="title for the run it creates")
+    flow_junit.add_argument("--identifier", choices=["code", "tr", "key"], default="code")
+    flow_junit.add_argument("--comments")
+    flow_junit.add_argument("--chunk-size", type=int, default=50)
+    flow_junit.add_argument("--assign-to", help="user key")
+    flow_junit.add_argument("--release", help="release (milestone) key")
+    flow_junit.add_argument("--skip-unmatched", action="store_true", help="push mapped tests only")
+    flow_junit.add_argument("--dry-run", action="store_true")
+    add_filter_arguments(flow_junit)
+
+    flow_report = _leaf(flows_sub, "report", "pass rate of a run", "flows report", parents)
+    flow_report.add_argument("--project", required=True)
+    flow_report.add_argument("--run", required=True)
+    flow_report.add_argument("--max-pages", type=int, default=50)
 
     # junit ----------------------------------------------------------
     junit = top.add_parser("junit", help="push CI results", parents=parents)

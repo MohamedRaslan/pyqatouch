@@ -74,9 +74,16 @@ class FakeQATouch:
         return f"http://{host}:{port}{API_PREFIX}/"
 
     # -- routes ---------------------------------------------------------
-    def add(self, method: str, route: str, payload: typing.Any = None, status: int = 200) -> None:
-        """Register a fixed response for one route."""
-        self._routes[(method.upper(), route)] = (status, payload)
+    def add(
+        self,
+        method: str,
+        route: str,
+        payload: typing.Any = None,
+        status: int = 200,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        """Register a fixed response for one route, with optional headers."""
+        self._routes[(method.upper(), route)] = (status, payload, dict(headers or {}))
 
     def add_handler(self, method: str, route: str, handler: Route) -> None:
         """Register a callable that returns ``(status, payload)``."""
@@ -125,10 +132,14 @@ class _Handler(BaseHTTPRequestHandler):
         )
         fake: FakeQATouch = self.server.fake  # type: ignore[attr-defined]
         fake.requests.append(request)
-        status, payload = fake.resolve(self.command, request.route, request)
+        result = fake.resolve(self.command, request.route, request)
+        status, payload = result[0], result[1]
+        headers: dict[str, str] = result[2] if len(result) > 2 else {}
         data = json.dumps(payload if payload is not None else {}).encode("utf-8")
         self.send_response(status)
         self.send_header("content-type", "application/json")
+        for name, value in headers.items():
+            self.send_header(name, value)
         self.send_header("content-length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

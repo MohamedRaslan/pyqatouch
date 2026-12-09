@@ -168,9 +168,13 @@ def load_settings(
         base_url or _lookup(ENV_BASE_URL) or profile_values.get("base_url") or QATOUCH_API_END_POINT
     )
 
-    raw_rate = rate_limit or _lookup(ENV_RATE_LIMIT) or profile_values.get("rate_limit")
+    raw_rate = (
+        rate_limit
+        if rate_limit is not None
+        else _lookup(ENV_RATE_LIMIT) or profile_values.get("rate_limit")
+    )
     try:
-        resolved_rate = int(raw_rate) if raw_rate else DEFAULT_RATE_LIMIT
+        resolved_rate = DEFAULT_RATE_LIMIT if raw_rate in (None, "") else int(raw_rate)
     except (TypeError, ValueError) as exc:
         raise QATouchConfigError(f"invalid rate limit {raw_rate!r}") from exc
 
