@@ -1,6 +1,44 @@
-# pylint: disable=missing-module-docstring
+"""pyqatouch: a Pythonic wrapper for the QA Touch API, with a CLI on top."""
+
+from __future__ import annotations
+
+from pyqatouch._version import __version__
+from pyqatouch.config import Settings, load_settings
+from pyqatouch.exceptions import (
+    QATouchAPIError,
+    QATouchAuthError,
+    QATouchConfigError,
+    QATouchConnectionError,
+    QATouchError,
+    QATouchNotFoundError,
+    QATouchRateLimitError,
+    QATouchServerError,
+    QATouchValidationError,
+)
+from pyqatouch.models import Page, Record
 from pyqatouch.qatouch import QATouch
+from pyqatouch.statuses import STATUS_IDS, canonical_name, status_id, status_slug
+from pyqatouch.utils import configure_logging
 
 __all__ = [
+    "STATUS_IDS",
+    "Page",
     "QATouch",
+    "QATouchAPIError",
+    "QATouchAuthError",
+    "QATouchConfigError",
+    "QATouchConnectionError",
+    "QATouchError",
+    "QATouchNotFoundError",
+    "QATouchRateLimitError",
+    "QATouchServerError",
+    "QATouchValidationError",
+    "Record",
+    "Settings",
+    "__version__",
+    "canonical_name",
+    "configure_logging",
+    "load_settings",
+    "status_id",
+    "status_slug",
 ]

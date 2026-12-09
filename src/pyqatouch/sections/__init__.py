@@ -1,18 +1,27 @@
-# pylint: disable=missing-module-docstring
-from ._defects import Defects
-from ._projects import Projects
-from ._releases import Releases
-from ._requirements import Requirements
-from ._testcases import TestCases
-from ._testplans import TestPlans
-from ._testruns import TestRuns
-from ._workspaces import Workspaces
+"""One object per QA Touch area, all sharing the client's session."""
+
+from __future__ import annotations
+
+from pyqatouch.sections.defects import Defects
+from pyqatouch.sections.modules import Modules
+from pyqatouch.sections.projects import Projects
+from pyqatouch.sections.releases import Releases
+from pyqatouch.sections.reports import Reports
+from pyqatouch.sections.requirements import Requirements
+from pyqatouch.sections.results import Results
+from pyqatouch.sections.testcases import TestCases
+from pyqatouch.sections.testplans import TestPlans
+from pyqatouch.sections.testruns import TestRuns
+from pyqatouch.sections.workspaces import Workspaces
 
 __all__ = [
-    "Projects",
     "Defects",
+    "Modules",
+    "Projects",
     "Releases",
+    "Reports",
     "Requirements",
+    "Results",
     "TestCases",
     "TestPlans",
     "TestRuns",
