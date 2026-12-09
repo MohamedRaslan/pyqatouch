@@ -8,6 +8,7 @@ does other work.
 import asyncio
 from pyqatouch import AsyncQATouch
 
+
 async def main():
     async with AsyncQATouch(max_workers=8) as qatouch:
         summary, report = await asyncio.gather(
@@ -15,6 +16,7 @@ async def main():
             qatouch.flows.report_run("DEMO", "vw8Ml"),
         )
         print(summary["pass_rate"], report["failed_cases"])
+
 
 asyncio.run(main())
 ```
@@ -78,9 +80,7 @@ Everything else is the same object with `await` in front: `attachments`,
 
 ```python
 async with AsyncQATouch() as qatouch:
-    await qatouch.attachments.upload_to_result(
-        "DEMO", "vw8Ml", ["r1"], "failed", ["shot.png"]
-    )
+    await qatouch.attachments.upload_to_result("DEMO", "vw8Ml", ["r1"], "failed", ["shot.png"])
     xml = await qatouch.flows.export_junit("DEMO", "vw8Ml", "reports/vw8Ml.xml")
     print(await qatouch.stats())
 ```
