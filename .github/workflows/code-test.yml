@@ -50,6 +50,20 @@ jobs:
         if: matrix.python-version == '3.12'
         run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Install the docs dependencies
+        run: uv sync --only-group docs
+      - name: Build the site
+        run: uv run mkdocs build --strict
+
   build:
     runs-on: ubuntu-latest
     needs: [lint, test]

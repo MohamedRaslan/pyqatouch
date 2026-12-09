@@ -1,0 +1,85 @@
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Where to publish this build
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build the sdist and the wheel
+        run: uv build
+      - name: Check the metadata
+        run: uvx twine check dist/*
+      - name: Check the version in the tag, pyproject and _version.py
+        run: |
+          uv run --no-project python - <<'PY'
+          import os, pathlib, re, sys, tomllib
+
+          pyproject = tomllib.loads(pathlib.Path("pyproject.toml").read_text())
+          project_version = pyproject["project"]["version"]
+          module = pathlib.Path("src/pyqatouch/_version.py").read_text()
+          module_version = re.search(r'__version__ = "([^"]+)"', module).group(1)
+
+          tag = os.environ.get("GITHUB_REF_NAME", "")
+          problems = []
+          if project_version != module_version:
+              problems.append(f"pyproject says {project_version}, _version.py says {module_version}")
+          if tag.startswith("v") and tag[1:] != project_version:
+              problems.append(f"tag {tag} does not match version {project_version}")
+          if problems:
+              print("\n".join(problems))
+              sys.exit(1)
+          print(f"version {project_version} is consistent")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-testpypi:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.repository == 'testpypi'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/pyqatouch
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    needs: build
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.repository == 'pypi')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyqatouch
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

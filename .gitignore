@@ -17,3 +17,6 @@ htmlcov/
 .env
 *.log
 .quality/
+
+# mkdocs output
+site/

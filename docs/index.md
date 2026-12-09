@@ -1,0 +1,84 @@
+# pyqatouch
+
+A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
+`pyqatouch` CLI built on the same client.
+
+<div class="grid cards" markdown>
+
+- **Every documented endpoint.** Projects, test cases, modules, releases, test
+  plans, test runs, run results, defects, requirements, workspaces and reports.
+- **Flows, not just endpoints.** Create a run out of the cases a filter
+  selects, push a JUnit report into it, read the pass rate back.
+- **Safe by default.** Pagination that follows the API, retries with backoff, a
+  client-side rate limiter that listens to `429`, and a `--dry-run` on every
+  write.
+- **Typed and tested.** `py.typed`, mypy clean, and a fake QA Touch API so the
+  suite never touches the network.
+
+</div>
+
+## Install
+
+```shell
+uv add pyqatouch
+# or
+pip install pyqatouch
+```
+
+## Thirty seconds
+
+```python
+from pyqatouch import QATouch
+
+with QATouch(domain="acme", api_token="...") as qatouch:
+    for project in qatouch.projects.get_list():
+        print(project.key, project.name)
+```
+
+```shell
+export QATOUCH_DOMAIN=acme
+export QATOUCH_API_TOKEN=...
+pyqatouch doctor
+```
+
+## The flow people actually want
+
+```python
+from pyqatouch import CaseFilter, QATouch
+
+with QATouch() as qatouch:
+    plan = qatouch.flows.create_run_from_filter(
+        "Payments",
+        "Nightly 2026-12-10",
+        CaseFilter(modules=["M1"], mode="automation", title_contains="checkout"),
+    )
+    print(plan.run_key, len(plan.case_keys))
+```
+
+The same thing from a shell, with the CI report pushed in one step:
+
+```shell
+pyqatouch flows push-junit reports/junit.xml \
+    --project Payments --run-name "Nightly" --filter "mode=automation"
+```
+
+[Flows](flows.md) explains the filter language, the two run-creation
+endpoints, and what a dry run shows you.
+
+!!! example "Demo slot: first run"
+    Planned capture: `docs/assets/demos/quickstart-cli.gif`, a terminal session
+    that runs `pyqatouch doctor` and `pyqatouch projects list` against the local
+    fake API. Narration script: [Demos](demos.md#quickstart-cli).
+
+## Where to go next
+
+| page | what is in it |
+| --- | --- |
+| [Quickstart](quickstart.md) | install, credentials, the first call, the first CLI run |
+| [Python API](python-api.md) | the client, every section, the helpers |
+| [Flows](flows.md) | filters, filtered runs, JUnit sync, run reports |
+| [CLI](cli.md) | every command, with examples |
+| [CI and JUnit](ci.md) | GitHub Actions, GitLab CI, pytest |
+| [Rate limits and retries](rate-limits.md) | how the client stays inside the budget |
+| [API coverage](api-coverage.md) | the endpoint-by-endpoint table |
+| [Publishing](publishing.md) | how a release is cut |

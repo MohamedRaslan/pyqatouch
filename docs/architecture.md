@@ -2,28 +2,46 @@
 
 ```
 pyqatouch/
-├── qatouch.py        the client: auth, retries, rate limit, JSON decoding
+├── qatouch.py        the client: auth, retries, JSON decoding, request path
+├── ratelimit.py      the token bucket, the 429 cool-down and the adaptive rate
 ├── sections/         one module per area of the QA Touch API
+├── flows.py          CaseFilter, filtered runs, JUnit sync, run reports
 ├── statuses.py       maps "passed" / "failed" / ... to QA Touch status ids
 ├── models.py         thin record + page helpers over the raw JSON
 ├── junit.py          JUnit XML -> QA Touch results
 ├── config.py         profiles, environment variables, .env, config file
 ├── exceptions.py     one exception type per failure mode
 ├── utils.py          query cleaning, logging setup, file handles
-└── cli/              the `pyqatouch` command on top of all of it
+└── cli/
+    ├── main.py       the argparse tree and the handler table
+    ├── context.py    parsed args, console, lazy client, project lookup
+    ├── commands_read.py   list / get / count / summary
+    ├── commands_write.py  create / update / push
+    ├── commands_flows.py  filters, flows, run reports
+    └── render.py     rich tables, JSON, quiet mode
 ```
+
+## The layers
+
+`QATouch` owns the transport. The `sections/` modules are thin: each method is
+one endpoint. `flows.py` sits on top of the sections and composes them into the
+sequences people actually run. The CLI sits on top of both, and never contains
+business logic of its own beyond argument parsing and rendering.
 
 ## The request path
 
 Every call goes through one method, `QATouch._request(method, path, ...)`:
 
 1. `_acquire_slot()` asks the client-side rate limiter for a token. When the
-   budget is spent it sleeps for the shortest possible time instead of raising.
+   budget is spent it sleeps for exactly as long as the next token needs, and
+   when a `429` has paused the client it waits out that pause first.
 2. The request is sent with `httpx`. Two headers are always attached:
    `domain: <your subdomain>` and `api-token: <token>`.
 3. On a connection error, or on 429/5xx for an idempotent method, it backs off
    (`backoff_factor * 2**attempt`, plus jitter, and `Retry-After` when the API
-   sends one) and tries again, up to `max_retries`.
+   sends one) and tries again, up to `max_retries`. A `429` also drains the
+   bucket, pauses every thread sharing the client, and halves the sustained
+   rate, which then climbs back after a calm minute.
 4. `_decode()` turns the response into Python: JSON when it parses, text when it
    does not, and an exception when the status is >= 400 or the body says
    `{"success": false}`.
@@ -85,6 +103,24 @@ batches, with `--dry-run` available from the CLI.
 Every write handler takes `dry_run` and prints what it would send.
 `cli/render.py` owns output: rich tables for people, `--json` for scripts,
 `--quiet` to drop the trailing row count.
+
+## Flows
+
+`flows.py` holds three ideas:
+
+- `CaseFilter` is a dataclass that knows which conditions the server can apply
+  (`moduleKey`, `mode`, `requirementKey`) and which ones it has to apply itself
+  as the pages arrive (title, tags, status, keys, limit).
+- `create_run_from_filter` picks the cheapest endpoint that can express the
+  filter: a single module with no other conditions becomes
+  `POST /testRun/specific/module/mode`, anything else is resolved to case keys
+  and sent to `POST /testRun/specific`. `dry_run` returns the same `FlowPlan`
+  without sending anything.
+- `push_junit` and `report_run` are the CI ends of the same story: create the
+  run if needed, push the results, then read the pass rate back.
+
+Because every flow goes through the sections, it inherits pagination, status
+resolution, retries and rate limiting for free.
 
 ## Adding an endpoint
 

@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `qatouch.flows`: `CaseFilter` (a filter language for cases, sent to the API
+  where it can be and applied client side where it cannot),
+  `filter_cases`, `case_keys`, `create_run_from_filter` (picks
+  `/testRun/specific` or `/testRun/specific/module/mode`, with a `dry_run`
+  plan), `push_junit` (create the run, push the report, in one call) and
+  `report_run` (counts, pass rate and the failed cases).
+- `pyqatouch.ratelimit`: a thread-safe token bucket that honours `Retry-After`,
+  pauses every caller after a `429`, halves the sustained rate and climbs back
+  after a calm minute. `rate_limit=0` disables client-side limiting, and
+  `qatouch.stats()` reports what happened.
+- New CLI commands: `cases filter`, `cases runs`, `runs results-for-release`,
+  and the `flows` group (`create-run`, `push-junit`, `report`). `flows report`
+  exits `1` on a red run, so a pipeline can gate on it.
+- A documentation site (MkDocs Material) with pages for the quickstart, the
+  Python API, flows, the CLI, CI, rate limits, API coverage, demos and
+  publishing, plus `docs.yml` (build and deploy to GitHub Pages) and
+  `publish.yml` (PyPI trusted publishing, TestPyPI on demand).
+- `SECURITY.md`, and a demo catalogue with English narration scripts and slots
+  for the recorded GIFs and videos.
 - A `QATouch` client covering every documented endpoint: projects, test cases,
   modules, releases, test plans, test runs, run results, defects, requirements,
   workspaces and reports.
@@ -21,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   comments, time spent and file attachments.
 - A JUnit XML bridge (`pyqatouch.junit`) so CI reports can be pushed straight
   into a test run.
-- A `pyqatouch` CLI with 40+ commands, `--json`, `--dry-run`, project lookup by
+- A `pyqatouch` CLI with 60+ commands, `--json`, `--dry-run`, project lookup by
   name, profiles and a `doctor` check.
 - Retries with exponential backoff on 429/5xx, a client-side rate limiter and
   structured logging driven by `PYQATOUCH_*` environment variables.
@@ -32,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The rate limiter no longer depends on `pyrate-limiter`; the package now ships
+  only `httpx` and `rich` at runtime.
+- `--rate-limit 0` now really means "no client-side limit" instead of falling
+  back to the default.
 - The project now builds with [hatchling](https://hatch.pypa.io/) and manages
   its environment with [uv](https://docs.astral.sh/uv/); the pdm setup, its
   lock file and its scripts are gone.
