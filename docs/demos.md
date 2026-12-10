@@ -18,6 +18,7 @@ the pages can be finished without rewriting them.
 | `cli-tour` | `cli-tour.mp4` | [script](#cli-tour) | waiting |
 | `ci-junit` | `ci-junit.mp4` | [script](#ci-junit) | waiting |
 | `pyqatouch-demo` | `pyqatouch-demo.mp4` | none, the terminal is the demo | recorded, linked from the README |
+| `pytest-plugin-demo` | `pytest-plugin-demo.mp4` + poster | none, the terminal is the demo | recorded, linked from the README |
 
 When a file lands in `docs/assets/demos/`, replace the placeholder block on the
 page with the matching snippet.
@@ -92,3 +93,17 @@ script, so the captions cost one export.
 1. The GitHub Actions workflow from [CI and JUnit](ci.md).
 2. The job log where the push happens.
 3. QA Touch open on the new run, with the results filled in.
+
+### pytest-plugin-demo
+
+*Terminal, 41 seconds, English, no narration.*
+
+1. `uv build` — "The wheel comes from uv, and the plugin installs from that
+   wheel, not from the source tree."
+2. `cat examples/pytest-plugin/pytest.ini` — the four `qatouch-*` keys the
+   plugin needs, pointing at the fake.
+3. `python -m pyqatouch.fake` and `pytest examples/pytest-plugin` — four marked
+   tests, a run created from the filter, four results pushed, `75.0%`.
+4. `pyqatouch runs results` — the failing case named, the other three passed.
+5. `pytest /tmp/demo-green --qatouch-fail-on-red` — the same suite with the
+   assertion fixed, `100.0%`, exit `0`.

@@ -259,10 +259,34 @@ is deployed or published by any of this.
 
 ## The pytest plugin
 
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch) marks tests
-with the case they cover and pushes the results into a run it creates for you.
-It runs against the fake too, see [docs/pytest-plugin.md](docs/pytest-plugin.md)
-for the command, the options and what each default does.
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch) marks each
+test with the QA Touch case it covers, creates the run for you, pushes the
+results and can fail the session when the run is not green. It speaks to QA
+Touch through this library, so it inherits the pagination, the retries and the
+rate limiter instead of keeping its own copy of the API.
+
+A 41-second recording of the whole loop, with the fake standing in for QA Touch:
+[pytest-plugin-demo.mp4](docs/assets/demos/pytest-plugin-demo.mp4), poster
+[pytest-plugin-demo-poster.png](docs/assets/demos/pytest-plugin-demo-poster.png).
+Nothing real is on screen: every request in it goes to `127.0.0.1`.
+
+Run the example in this repository, with no account:
+
+```shell
+uv sync
+uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
+python -m pyqatouch.fake --port 8931 &
+export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
+pytest examples/pytest-plugin
+```
+
+The four tests in `examples/pytest-plugin` are marked `@TR(1)`, `@TR(2)`,
+`@TR(11)` and `@TR(18)`, which are cases in the fake's Payments project, and one
+of them fails on purpose. The plugin reads `examples/pytest-plugin/pytest.ini`,
+creates a run from `qatouch-filter`, pushes four results and prints `75.0%` with
+the failing case named. Fix the assertion and run it again for a green run; add
+`--qatouch-fail-on-red` to make the session fail whenever the run is not green.
+[docs/pytest-plugin.md](docs/pytest-plugin.md) has every option and its default.
 
 ## Documentation
 

@@ -13,28 +13,25 @@ Needs pyqatouch from this repository and the plugin from its feature branch
 ```shell
 uv sync
 uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
-uv run python -m pyqatouch.fake --port 8080 &     # the fake, with demo data
-
-# the plugin needs its own options; these three are for the pyqatouch commands below
-export QATOUCH_DOMAIN=demo QATOUCH_API_TOKEN=demo-token
-export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
-uv run pytest examples/pytest-plugin \
-    --qatouch=true --qatouch-subdomain=demo --qatouch-api-token=demo-token \
-    --qatouch-project-key=PAY \
-    --qatouch-testrun-name="pytest {date}" \
-    --qatouch-filter="mode=automation tag=smoke" \
-    --qatouch-summary-file=qatouch-summary.json
+python -m pyqatouch.fake --port 8931 &            # the fake, with demo data
+export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
+pytest examples/pytest-plugin
 ```
 
-The example has four tests marked `@TR(1)`, `@TR(2)`, `@TR(11)` and `@TR(18)`,
-which are cases in the demo Payments project, and one of them fails on purpose.
-The plugin creates a run from the filter, pushes four results, and prints the
-run key and a 75% pass rate. Look at it afterwards:
+`examples/pytest-plugin/pytest.ini` carries the four values the plugin needs, so
+the command needs nothing else on the line. The example has four tests marked
+`@TR(1)`, `@TR(2)`, `@TR(11)` and `@TR(18)`, which are cases in the demo Payments
+project, and one of them fails on purpose. The plugin creates a run from the
+filter, pushes four results, and prints the run key and a 75% pass rate. Look at
+it afterwards:
 
 ```shell
 uv run pyqatouch runs list --project PAY
 uv run pyqatouch runs results --project PAY --run r0021
 ```
+
+A recording of exactly this, 41 seconds:
+[pytest-plugin-demo.mp4](assets/demos/pytest-plugin-demo.mp4).
 
 `QATOUCH_BASE_URL` is read by pyqatouch, which is how the plugin finds the
 fake. The plugin has no base URL option of its own.
