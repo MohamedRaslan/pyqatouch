@@ -96,7 +96,6 @@ class Store:
         module = {
             "module_key": f"M{len(self.modules[project]) + 1}",
             "module_name": name,
-            "project_key": project,
             "parent_key": "",
         }
         self.modules[project].append(module)
@@ -125,7 +124,6 @@ class Store:
             "title": title,
             "module_key": module_key,
             "module_name": module["module_name"],
-            "project_key": project,
             "mode": mode,
             "tags": tags,
             "priority": priority,
@@ -146,13 +144,12 @@ class Store:
             "status": status,
             "start_date": start,
             "end_date": end,
-            "project_key": project,
         }
         self.releases[project].append(release)
         return release
 
     def add_plan(self, project: str, name: str) -> dict[str, typing.Any]:
-        plan = {"testplan_key": f"tp{self._next():03d}", "name": name, "project_key": project}
+        plan = {"testplan_key": f"tp{self._next():03d}", "name": name}
         self.plans[project].append(plan)
         return plan
 
@@ -161,7 +158,6 @@ class Store:
             "document_key": f"doc{self._next():03d}",
             "title": title,
             "milestone_key": release_key,
-            "project_key": project,
         }
         self.documents[project].append(document)
         return document
@@ -175,7 +171,6 @@ class Store:
             "desc": desc,
             "document_key": document_key,
             "status": "Open",
-            "project_key": project,
         }
         self.requirements[project].append(requirement)
         return requirement
@@ -197,7 +192,6 @@ class Store:
             "status": status,
             "severity": severity,
             "attachments": attachments,
-            "project_key": project,
         }
         self.defects[project].append(defect)
         return defect
@@ -242,7 +236,6 @@ class Store:
             "testrun_key": key,
             "testrun": title,
             "title": title,
-            "project_key": project,
             "milestone_key": milestone_key or "",
             "milestone": milestone,
             "assigned_to": assigned_to,
@@ -354,12 +347,12 @@ class Store:
             (
                 "GET",
                 rf"getAllModules/{project}",
-                lambda r, p: (200, self._paged(r, self._known(p) and self.modules[p])),
+                lambda r, p: (200, self._paged(r, self._of(self.modules, p))),
             ),
             (
                 "GET",
                 rf"count/getAllModules/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.modules[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.modules, p))}),
             ),
             ("POST", r"module", self._create_module),
             ("POST", r"testCase", self._create_case),
@@ -369,19 +362,19 @@ class Store:
             (
                 "GET",
                 rf"getAllMilestones/{project}",
-                lambda r, p: (200, self._paged(r, self._known(p) and self.releases[p])),
+                lambda r, p: (200, self._paged(r, self._of(self.releases, p))),
             ),
             (
                 "GET",
                 rf"count/allMilestones/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.releases[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.releases, p))}),
             ),
             ("POST", r"milestone", self._create_release),
             ("GET", rf"getAllTestPlan/{project}", self._plans),
             (
                 "GET",
                 rf"countTestPlan/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.plans[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.plans, p))}),
             ),
             ("GET", r"getAllWorkspace", lambda r: (200, self._paged(r, self.workspaces))),
             ("GET", rf"getAllTestRuns/{project}", self._runs),
@@ -389,7 +382,7 @@ class Store:
             (
                 "GET",
                 rf"count/allTestRuns/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.runs[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.runs, p))}),
             ),
             ("GET", rf"testRunResults/history/{project}/([^/]+)/([^/]+)", self._history),
             ("GET", rf"testRunResults/{project}/([^/]+)", self._run_results),
@@ -408,12 +401,12 @@ class Store:
             (
                 "GET",
                 rf"getAllDefects/{project}",
-                lambda r, p: (200, self._paged(r, self._known(p) and self.defects[p])),
+                lambda r, p: (200, self._paged(r, self._of(self.defects, p))),
             ),
             (
                 "GET",
                 rf"count/allDefects/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.defects[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.defects, p))}),
             ),
             ("POST", r"defects", self._create_defect),
             (
@@ -424,17 +417,17 @@ class Store:
             (
                 "GET",
                 rf"getAllRequirements/{project}",
-                lambda r, p: (200, self._paged(r, self._known(p) and self.requirements[p])),
+                lambda r, p: (200, self._paged(r, self._of(self.requirements, p))),
             ),
             (
                 "GET",
                 rf"count/allRequirements/{project}",
-                lambda r, p: (200, {"count": len(self._known(p) and self.requirements[p])}),
+                lambda r, p: (200, {"count": len(self._of(self.requirements, p))}),
             ),
             (
                 "GET",
                 rf"getAllRequirementDocuments/{project}",
-                lambda r, p: (200, self._paged(r, self._known(p) and self.documents[p])),
+                lambda r, p: (200, self._paged(r, self._of(self.documents, p))),
             ),
             ("POST", r"requirement/document", self._create_document),
             ("POST", r"requirement", self._create_requirement),
@@ -450,6 +443,10 @@ class Store:
         if project not in self.projects:
             raise _MissingError(f"project {project!r} does not exist")
         return True
+
+    def _of(self, table: typing.Mapping[str, typing.Any], project: str) -> typing.Any:
+        self._known(project)
+        return table[project]
 
     def _project_key(self, value: str) -> str:
         """Accept a project key, or the numeric project id."""
@@ -725,7 +722,7 @@ class Store:
 
     def _runs_for_case(self, request: Request, ident: str) -> Response:
         found = []
-        for project, runs in self.runs.items():
+        for runs in self.runs.values():
             for run in runs.values():
                 for result in run["results"]:
                     if ident in (result["case_key"], str(result["case_id"]), result["case_code"]):
@@ -733,7 +730,6 @@ class Store:
                             {
                                 "testrun_key": run["testrun_key"],
                                 "testrun": run["testrun"],
-                                "project_key": project,
                                 "status": result["status"],
                             }
                         )

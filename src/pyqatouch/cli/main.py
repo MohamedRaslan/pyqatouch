@@ -12,6 +12,7 @@ from pyqatouch.cli.commands_flows import FLOW_HANDLERS, add_filter_arguments
 from pyqatouch.cli.commands_read import READ_HANDLERS
 from pyqatouch.cli.commands_write import WRITE_HANDLERS
 from pyqatouch.cli.context import Context
+from pyqatouch.demo import cmd_demo
 from pyqatouch.exceptions import (
     QATouchConfigError,
     QATouchError,
@@ -23,9 +24,11 @@ HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = {
     **READ_HANDLERS,
     **WRITE_HANDLERS,
     **FLOW_HANDLERS,
+    "demo": cmd_demo,
 }
 
 EPILOG = """examples:
+  pyqatouch demo                      # a tour with no account
   pyqatouch doctor
   pyqatouch projects list
   pyqatouch cases filter --project Payments --filter "mode=automation title~checkout"
@@ -98,6 +101,19 @@ def build_parser() -> argparse.ArgumentParser:
     _leaf(
         config_sub, "init", "save a profile (prompts for anything missing)", "config init", parents
     )
+
+    # demo -----------------------------------------------------------
+    demo = top.add_parser(
+        "demo", help="a guided tour against a local fake QA Touch (no account needed)"
+    )
+    demo.set_defaults(handler=HANDLERS["demo"])
+    demo.add_argument(
+        "--serve", action="store_true", help="keep the fake running instead of touring"
+    )
+    demo.add_argument(
+        "--host", default="127.0.0.1", help="interface for --serve (default 127.0.0.1)"
+    )
+    demo.add_argument("--port", type=int, default=0, help="port for --serve (default: a free one)")
 
     # doctor ---------------------------------------------------------
     _leaf(top, "doctor", "check credentials and connectivity", "doctor", parents)
