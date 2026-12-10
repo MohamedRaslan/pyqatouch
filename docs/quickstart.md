@@ -8,7 +8,7 @@ uv add pyqatouch
 pip install pyqatouch
 ```
 
-Python 3.10 or newer. The only runtime dependencies are `httpx` and `rich`.
+Python 3.11 or newer. The only runtime dependencies are `httpx` and `rich`.
 
 ## Get an api-token
 

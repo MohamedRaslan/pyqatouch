@@ -66,7 +66,7 @@ uv add pyqatouch
 pip install pyqatouch
 ```
 
-Python 3.10+. Runtime dependencies: `httpx`, `rich`.
+Python 3.11+. Runtime dependencies: `httpx`, `rich`.
 
 > Not on PyPI yet. Until the first release, install from the repository:
 > `uv add "pyqatouch @ git+https://github.com/MohamedRaslan/pyqatouch"`.

@@ -20,7 +20,7 @@ uv run mypy src
 uv run mkdocs serve                      # the docs site on localhost:8000
 ```
 
-CI runs exactly these, on Python 3.10, 3.11, 3.12 and 3.13, plus a build and a
+CI runs exactly these, on Python 3.11, 3.12 and 3.13, plus a build and a
 `twine check`.
 
 ## Tests never touch the network

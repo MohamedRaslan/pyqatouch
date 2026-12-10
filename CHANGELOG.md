@@ -80,6 +80,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Python 3.11 is now the oldest supported version. `filelock` 4.2 and newer,
+  which the dev tooling needs to clear its security advisories, dropped 3.10,
+  and 3.10 no longer receives security fixes upstream.
 - The rate limiter no longer depends on `pyrate-limiter`; the package now ships
   only `httpx` and `rich` at runtime.
 - `--rate-limit 0` now really means "no client-side limit" instead of falling
