@@ -51,7 +51,8 @@ uv sync
 uv run pyqatouch demo
 ```
 
-Nothing leaves your machine. Want the fake to stay up so you can poke at it?
+Nothing leaves your machine. An 80-second recording of this run is in
+[docs/assets/demos/pyqatouch-demo.mp4](docs/assets/demos/pyqatouch-demo.mp4). Want the fake to stay up so you can poke at it?
 `uv run pyqatouch demo --serve` prints the three variables to export. Prefer
 Docker? See [Local fake and Docker Compose](#local-fake-and-docker-compose).
 
