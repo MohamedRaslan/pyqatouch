@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `pyqatouch.fake`: a local, stateful fake QA Touch API with demo data
+  (`FakeServer`, `python -m pyqatouch.fake`), so the client, the CLI and a CI
+  job can run with no account and nothing leaving the machine.
+- `pyqatouch demo`: a guided tour against the fake (doctor, projects, a case
+  filter, a run, a red and a green CI gate, a JUnit export and the async
+  client), plus `pyqatouch demo --serve` to keep the fake up afterwards.
+- `docs/configuration.md`, listing every environment variable, flag and config
+  file with its default and what happens when it is missing, alongside
+  `docs/local-fake.md` and `docs/pytest-plugin.md`, a full `.env.example`, and
+  `examples/pytest-plugin`.
+- A `Dockerfile`, `.dockerignore` and `docker-compose.yml` that bring up the
+  fake and a CLI pointed at it, published on loopback only.
 - `pyqatouch.export`: write a run back out as JUnit XML (`build_report`,
   `to_xml`, `write_report`, `ExportSummary`) and `flows.export_junit`, so a QA
   Touch run can feed a CI dashboard. One `<testsuite>` per module, a
@@ -82,6 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `PYQATOUCH_ENABLE_LOGGING` was documented in `.env.example` but read by
+  nothing; a `QATouch` client now enables logging once when it is true.
 - `QATOUCH_API_END_POINT` now ends with a slash, which is what httpx needs to
   join paths without dropping the `/api/v1` prefix.
 - `QATouch.__exit__` no longer suppresses exceptions raised inside a `with`
