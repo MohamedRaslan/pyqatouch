@@ -96,9 +96,9 @@ curl -X POST http://127.0.0.1:8080/__reset              # back to the demo data
 from pyqatouch import QATouch
 from pyqatouch.fake import FakeServer
 
-with FakeServer(port=0) as server:           # port 0 picks a free port
+with FakeServer(port=0) as server:  # port 0 picks a free port
     qa = QATouch(domain="demo", api_token="demo-token", base_url=server.url)
-    print(qa.projects.count())               # 3
+    print(qa.projects.count())  # 3
 ```
 
 `FakeServer(seed=False)` starts empty, `token=None` accepts any token, and
