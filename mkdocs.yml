@@ -1,0 +1,83 @@
+site_name: pyqatouch
+site_description: A Python wrapper for the QA Touch API, with a full-featured CLI.
+site_url: https://mohamedraslan.github.io/pyqatouch/
+repo_url: https://github.com/MohamedRaslan/pyqatouch
+repo_name: MohamedRaslan/pyqatouch
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+exclude_docs: |
+  assets/demos/README.md
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - search.suggest
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Python API: python-api.md
+  - Async: async.md
+  - Flows: flows.md
+  - CLI: cli.md
+  - CI and JUnit: ci.md
+  - Rate limits and retries: rate-limits.md
+  - API coverage: api-coverage.md
+  - Demos: demos.md
+  - Publishing: publishing.md
+  - Architecture: architecture.md
+  - Contributing: contributing.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+plugins:
+  - search
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/MohamedRaslan/pyqatouch
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/pyqatouch/
