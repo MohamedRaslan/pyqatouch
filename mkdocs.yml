@@ -40,6 +40,9 @@ theme:
 nav:
   - Home: index.md
   - Quickstart: quickstart.md
+  - Configuration: configuration.md
+  - Local fake and Docker: local-fake.md
+  - pytest plugin: pytest-plugin.md
   - Python API: python-api.md
   - Async: async.md
   - Flows: flows.md

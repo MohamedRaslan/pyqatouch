@@ -71,6 +71,19 @@ def configure_logging(
     return pyqatouch_logger
 
 
+def enable_logging_from_environment() -> bool:
+    """Turn logging on when ``PYQATOUCH_ENABLE_LOGGING`` is true, once.
+
+    Returns whether logging is now on. Calling it again, or after
+    :func:`configure_logging`, does not stack a second handler.
+    """
+    if not _env_flag(ENV_ENABLE_LOGGING):
+        return False
+    if not any(not isinstance(h, logging.NullHandler) for h in pyqatouch_logger.handlers):
+        configure_logging()
+    return True
+
+
 def normalize_domain(domain: str) -> str:
     """Accept ``acme``, ``acme.qatouch.com`` or ``https://acme.qatouch.com/``."""
     cleaned = domain.strip()

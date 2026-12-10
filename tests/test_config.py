@@ -161,3 +161,43 @@ def test_config_round_trip_is_json(tmp_path: typing.Any) -> None:
         "work", domain="acme", api_token="t", path=os.path.join(str(tmp_path), "config.json")
     )
     assert json.loads(path.read_text())["profiles"]["work"]["domain"] == "acme"
+
+
+def test_enable_logging_env_turns_on_a_handler_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    import logging
+
+    from pyqatouch import QATouch
+    from pyqatouch.utils import pyqatouch_logger
+
+    before = list(pyqatouch_logger.handlers)
+    pyqatouch_logger.handlers[:] = [logging.NullHandler()]  # other tests may have configured it
+    level = pyqatouch_logger.level
+    propagate = pyqatouch_logger.propagate
+    try:
+        monkeypatch.setenv("PYQATOUCH_ENABLE_LOGGING", "true")
+        monkeypatch.setenv("PYQATOUCH_LOG_LEVEL", "DEBUG")
+        QATouch(domain="acme", api_token="t").close()
+        QATouch(domain="acme", api_token="t").close()
+        real = [h for h in pyqatouch_logger.handlers if not isinstance(h, logging.NullHandler)]
+        assert len(real) == 1
+        assert pyqatouch_logger.level == logging.DEBUG
+    finally:
+        pyqatouch_logger.handlers[:] = before
+        pyqatouch_logger.setLevel(level)
+        pyqatouch_logger.propagate = propagate
+
+
+def test_logging_stays_off_without_the_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    import logging
+
+    from pyqatouch import QATouch
+    from pyqatouch.utils import pyqatouch_logger
+
+    monkeypatch.delenv("PYQATOUCH_ENABLE_LOGGING", raising=False)
+    before = list(pyqatouch_logger.handlers)
+    pyqatouch_logger.handlers[:] = [logging.NullHandler()]
+    try:
+        QATouch(domain="acme", api_token="t").close()
+        assert all(isinstance(h, logging.NullHandler) for h in pyqatouch_logger.handlers)
+    finally:
+        pyqatouch_logger.handlers[:] = before

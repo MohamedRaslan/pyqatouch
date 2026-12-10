@@ -40,6 +40,21 @@ async programs, and a CLI with the same reach as the library.
 - **Tested without a network.** The suite runs against a local fake of the QA
   Touch API, so it is fast and hermetic.
 
+## Try it in two commands
+
+No QA Touch account needed. This starts a local fake QA Touch with demo data and
+walks through the CLI, the filters, a red and a green run, a JUnit push and
+export, and the async client:
+
+```shell
+uv sync
+uv run pyqatouch demo
+```
+
+Nothing leaves your machine. Want the fake to stay up so you can poke at it?
+`uv run pyqatouch demo --serve` prints the three variables to export. Prefer
+Docker? See [Local fake and Docker Compose](#local-fake-and-docker-compose).
+
 ## Install
 
 ```shell
@@ -172,6 +187,31 @@ pyqatouch --help
 Every command takes `--json` for scripts, `--quiet` to drop decoration, and
 `-v` for debug logging. `--project` accepts a project key or a project name.
 
+## Configuration
+
+Credentials resolve in this order: arguments, then the environment, then a
+`.env` file, then a profile in `~/.config/pyqatouch/config.json`.
+
+| variable | default | what it does | if missing |
+| --- | --- | --- | --- |
+| `QATOUCH_DOMAIN` | none | your subdomain (`acme` or `acme.qatouch.com`) | error, CLI exit `2` |
+| `QATOUCH_API_TOKEN` | none | the API key from *User, Edit profile, Generate API Key* | error, CLI exit `2` |
+| `QATOUCH_BASE_URL` | `https://api.qatouch.com/api/v1/` | where requests go; use it for the local fake or a proxy | the public API |
+| `QATOUCH_RATE_LIMIT` | `50` | client-side requests per minute, `0` disables | `50` |
+| `QATOUCH_PROFILE` | the file's default profile | which profile to read from the config file | default profile |
+| `PYQATOUCH_CONFIG` | `~/.config/pyqatouch/config.json` | path of the config file | the default path; a missing file is fine |
+| `PYQATOUCH_ENABLE_LOGGING` | off | log to stderr from the first client on | silent |
+| `PYQATOUCH_LOG_LEVEL` | `INFO` | log level | `INFO` |
+| `PYQATOUCH_LOG_FORMAT` | timestamp, level, name, message | a `logging` format string | the default format |
+| `PYQATOUCH_INCLUDE_EXTERNAL_LOGS` | off | also show `httpx` and `httpcore` | hidden |
+
+The full reference (config file layout, CLI flags, the fake's variables) is in
+[docs/configuration.md](docs/configuration.md). `.env.example` is a template.
+
+Exit codes are a contract you can script against: `0` success (and a green run
+for `flows report`), `1` the API said no or the run is red, `2` bad input or
+missing credentials, `130` interrupted.
+
 ## Rate limits and retries
 
 The client keeps its own token bucket (default 50 requests per minute, `0`
@@ -184,6 +224,43 @@ happened.
 qatouch = QATouch(rate_limit=120, max_retries=3, timeout=30.0)
 ```
 
+## Local fake and Docker Compose
+
+`pyqatouch.fake` is a stateful stand-in for the QA Touch API: all documented
+endpoints, writes kept in memory, `domain` and `api-token` checked, pages of 50,
+and seeded with three projects, 89 cases and four runs (one green, one red, one
+half done). It is for local work: demos, CI without secrets, bug reports. It never
+contacts QA Touch.
+
+```shell
+uv run python -m pyqatouch.fake --port 8080
+```
+
+```shell
+docker compose up -d fake                    # http://127.0.0.1:8080
+docker compose run --rm cli projects list    # the CLI, pointed at it
+docker compose run --rm cli runs list --project PAY
+docker compose down
+```
+
+Then point anything at it:
+
+```shell
+export QATOUCH_DOMAIN=demo QATOUCH_API_TOKEN=demo-token
+export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
+```
+
+See [docs/local-fake.md](docs/local-fake.md) for the demo data, the
+`PYQATOUCH_FAKE_*` settings, resetting, and using `FakeServer` in tests. Nothing
+is deployed or published by any of this.
+
+## The pytest plugin
+
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch) marks tests
+with the case they cover and pushes the results into a run it creates for you.
+It runs against the fake too, see [docs/pytest-plugin.md](docs/pytest-plugin.md)
+for the command, the options and what each default does.
+
 ## Documentation
 
 The full documentation lives in [`docs/`](docs/) and is built with MkDocs
@@ -192,6 +269,9 @@ Material:
 | page | what is in it |
 | --- | --- |
 | [Quickstart](docs/quickstart.md) | install, credentials, first call |
+| [Configuration](docs/configuration.md) | every variable, flag and file, with defaults |
+| [Local fake and Docker](docs/local-fake.md) | the fake QA Touch, the demo data, Compose |
+| [pytest plugin](docs/pytest-plugin.md) | the plugin options, and a run against the fake |
 | [Python API](docs/python-api.md) | the client, every section, pagination, errors |
 | [Flows](docs/flows.md) | `CaseFilter`, filtered runs, JUnit sync, run reports |
 | [CLI](docs/cli.md) | every command with its flags |
@@ -219,7 +299,7 @@ handful of endpoints QA Touch answers but does not document.
 
 ```shell
 uv sync
-uv run pytest                 # 300+ tests against a fake QA Touch API
+uv run pytest                 # 330+ tests against a fake QA Touch API
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
@@ -230,11 +310,8 @@ The suite never touches the network: `tests/fake_server.py` runs a local stand-i
 for the QA Touch API. Tests marked `live` only run when `QATOUCH_DOMAIN` and
 `QATOUCH_API_TOKEN` are set.
 
-Want to see it without credentials?
-
-```shell
-uv run python scripts/demo_offline.py
-```
+Want to see it without credentials? `uv run pyqatouch demo`. The older
+`scripts/demo_offline.py` does the same against the recording fake the tests use.
 
 ## Status and roadmap
 
