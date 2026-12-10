@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import re
+import sys
 import threading
 import time
 import typing
@@ -230,15 +232,21 @@ def main(argv: typing.Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     seed = not args.empty and _env_bool(ENV_SEED, True)
-    server = FakeServer(
-        host=args.host,
-        port=args.port,
-        token=args.token or None,
-        domain=args.domain or None,
-        seed=seed,
-        rate_limit=args.rate_limit,
-        verbose=True,
-    )
+    try:
+        server = FakeServer(
+            host=args.host,
+            port=args.port,
+            token=args.token or None,
+            domain=args.domain or None,
+            seed=seed,
+            rate_limit=args.rate_limit,
+            verbose=True,
+        )
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        print(f"port {args.port} is in use, pick another with --port", file=sys.stderr)
+        return 2
     print(f"pyqatouch fake QA Touch on http://{server.host}:{server.port}{API_PREFIX}/", flush=True)
     print(
         f"  domain={server.domain or '(any)'}  api-token={server.token or '(any)'}  seeded={seed}",
