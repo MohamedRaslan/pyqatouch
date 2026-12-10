@@ -18,6 +18,10 @@ on:
 
 permissions:
   contents: read
+  # Needed by actions/configure-pages even when it only reads the site, so the
+  # workflow keeps them here and gates the publishing steps on DEPLOY_DOCS.
+  pages: write
+  id-token: write
 
 concurrency:
   group: docs-${{ github.ref }}
@@ -52,9 +56,6 @@ jobs:
     needs: build
     if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

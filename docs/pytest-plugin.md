@@ -15,6 +15,8 @@ uv sync
 uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
 uv run python -m pyqatouch.fake --port 8080 &     # the fake, with demo data
 
+# the plugin needs its own options; these three are for the pyqatouch commands below
+export QATOUCH_DOMAIN=demo QATOUCH_API_TOKEN=demo-token
 export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
 uv run pytest examples/pytest-plugin \
     --qatouch=true --qatouch-subdomain=demo --qatouch-api-token=demo-token \

@@ -10,7 +10,7 @@ nothing here is published.
 
 ## What it is
 
-- All 48 documented endpoints plus the few undocumented ones the client uses
+- All 48 documented endpoints, plus the few undocumented ones the client uses
   (see [API coverage](api-coverage.md)).
 - **Stateful.** Create a project, a case, a run, push results, and the next read
   sees them. `POST /__reset` puts the demo data back.

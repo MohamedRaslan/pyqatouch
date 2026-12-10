@@ -44,17 +44,19 @@ async programs, and a CLI with the same reach as the library.
 
 No QA Touch account needed. This starts a local fake QA Touch with demo data and
 walks through the CLI, the filters, a red and a green run, a JUnit push and
-export, and the async client:
+export, and the async client. Both commands need [uv](https://docs.astral.sh/uv/);
+without it, install pyqatouch from the repository instead (see [Install](#install)).
 
 ```shell
 uv sync
 uv run pyqatouch demo
 ```
 
-Nothing leaves your machine. An 80-second recording of this run is in
-[docs/assets/demos/pyqatouch-demo.mp4](docs/assets/demos/pyqatouch-demo.mp4). Want the fake to stay up so you can poke at it?
-`uv run pyqatouch demo --serve` prints the three variables to export. Prefer
-Docker? See [Local fake and Docker Compose](#local-fake-and-docker-compose).
+Nothing leaves your machine. An 80-second recording of this run is
+[in the repository](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pyqatouch-demo.mp4).
+Want the fake to stay up so you can poke at it? `uv run pyqatouch demo --serve`
+prints the three variables to export. Prefer Docker? See
+[Local fake and Docker Compose](#local-fake-and-docker-compose).
 
 ## Install
 
