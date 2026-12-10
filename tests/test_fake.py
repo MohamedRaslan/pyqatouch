@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import socket
 import typing
 
 import pytest
@@ -273,3 +274,13 @@ def test_store_handles_requests_without_http() -> None:
     status, payload = store.handle("POST", "project", {})
     assert status == 422
     assert json.dumps(payload)
+
+
+def test_a_busy_port_is_reported_not_raised(capsys: pytest.CaptureFixture[str]) -> None:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(1)
+        port = int(sock.getsockname()[1])
+        assert fake_main(["--host", "127.0.0.1", "--port", str(port)]) == 2
+    captured = capsys.readouterr()
+    assert f"port {port} is in use, pick another with --port" in captured.err

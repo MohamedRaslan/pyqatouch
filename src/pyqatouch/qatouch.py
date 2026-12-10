@@ -40,6 +40,7 @@ from pyqatouch.utils import (
     DEFAULT_RATE_LIMIT,
     clean_params,
     configure_logging,
+    enable_logging_from_environment,
     normalize_base_url,
     pyqatouch_logger,
 )
@@ -107,6 +108,7 @@ class QATouch:
         self.max_retries = max(0, int(max_retries))
         self.backoff_factor = max(0.0, float(backoff_factor))
 
+        enable_logging_from_environment()
         self.logger: logging.Logger = pyqatouch_logger or logging.getLogger(__name__)
         if not self.logger.handlers:
             self.logger.addHandler(logging.NullHandler())

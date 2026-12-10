@@ -1,0 +1,37 @@
+# Local only. Brings up a fake QA Touch API with demo data and a CLI that talks
+# to it, so you can try pyqatouch with no account.
+#
+#   docker compose up -d fake                    # the fake, on http://127.0.0.1:8080
+#   docker compose run --rm cli projects list    # the CLI against it
+#
+# Nothing is deployed or published, and the fake never talks to QA Touch.
+name: pyqatouch
+
+services:
+  fake:
+    build: .
+    image: pyqatouch-local
+    environment:
+      # Every value can be overridden from your shell or a .env file.
+      PYQATOUCH_FAKE_TOKEN: ${PYQATOUCH_FAKE_TOKEN:-demo-token}
+      PYQATOUCH_FAKE_DOMAIN: ${PYQATOUCH_FAKE_DOMAIN:-demo}
+      PYQATOUCH_FAKE_SEED: ${PYQATOUCH_FAKE_SEED:-true}
+      PYQATOUCH_FAKE_RATE_LIMIT: ${PYQATOUCH_FAKE_RATE_LIMIT:-0}
+    ports:
+      # Bound to this machine only.
+      - "127.0.0.1:${PYQATOUCH_FAKE_PUBLISHED_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  cli:
+    build: .
+    image: pyqatouch-local
+    profiles: ["cli"]
+    entrypoint: ["pyqatouch"]
+    command: ["projects", "list"]
+    environment:
+      QATOUCH_DOMAIN: ${PYQATOUCH_FAKE_DOMAIN:-demo}
+      QATOUCH_API_TOKEN: ${PYQATOUCH_FAKE_TOKEN:-demo-token}
+      QATOUCH_BASE_URL: http://fake:8080/api/v1/
+    depends_on:
+      fake:
+        condition: service_healthy

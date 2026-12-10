@@ -8,10 +8,18 @@ on:
       - "mkdocs.yml"
       - "README.md"
       - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "README.md"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+  # Needed by actions/configure-pages even when it only reads the site, so the
+  # workflow keeps them here and gates the publishing steps on DEPLOY_DOCS.
   pages: write
   id-token: write
 
@@ -33,13 +41,20 @@ jobs:
         run: uv sync --only-group docs
       - name: Build the site
         run: uv run mkdocs build --strict
+      # Uploading and deploying need GitHub Pages turned on for the repository,
+      # which a private repo on a Free plan does not have. Until the
+      # DEPLOY_DOCS repository variable is "true", the build above is the check
+      # and nothing is uploaded or published.
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
         with:
           path: site
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

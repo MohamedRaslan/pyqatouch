@@ -1,8 +1,8 @@
 # Demos
 
-Every demo on this site is recorded from the offline fake API
-(`scripts/demo_offline.py`) so no real domain, token or customer data ever
-appears on screen. Media lives in `docs/assets/demos/`; naming and format rules
+Every demo on this site is recorded from the local fake API (`pyqatouch demo`,
+and `scripts/demo_offline.py` for the older captures) so no real domain, token
+or customer data ever appears on screen. Media lives in `docs/assets/demos/`; naming and format rules
 are in [that folder's README](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/README.md).
 
 Narration is in **English**. The scripts below are the drafts to record from, so
@@ -17,6 +17,7 @@ the pages can be finished without rewriting them.
 | `filtered-run` | `filtered-run.gif` | [script](#filtered-run) | waiting |
 | `cli-tour` | `cli-tour.mp4` | [script](#cli-tour) | waiting |
 | `ci-junit` | `ci-junit.mp4` | [script](#ci-junit) | waiting |
+| `pyqatouch-demo` | `pyqatouch-demo.mp4` | none, the terminal is the demo | recorded, linked from the README |
 
 When a file lands in `docs/assets/demos/`, replace the placeholder block on the
 page with the matching snippet.
