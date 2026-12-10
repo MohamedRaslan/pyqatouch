@@ -58,9 +58,13 @@ against them before it uploads.
 
 ## Docs
 
-`.github/workflows/docs.yml` builds this site with MkDocs Material and deploys
-it to GitHub Pages on every push to `main`. The first time it runs, set
-**Settings -> Pages -> Build and deployment -> Source** to *GitHub Actions*.
+`.github/workflows/docs.yml` builds this site with MkDocs Material on every push
+to `main` and on every pull request that touches the docs, so a broken page
+fails the build instead of the publish. Deploying to GitHub Pages is a separate
+step: set **Settings -> Pages -> Build and deployment -> Source** to *GitHub
+Actions*, then add a repository variable `DEPLOY_DOCS` set to `true` (Settings
+-> Secrets and variables -> Actions -> Variables). Until both are in place the
+workflow builds and stops, green, and publishes nothing.
 
 !!! note "Private repositories"
     GitHub Pages and branch protection are paid features for private repos on a
