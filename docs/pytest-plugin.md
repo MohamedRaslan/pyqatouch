@@ -25,8 +25,9 @@ export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
 pytest examples/pytest-plugin
 ```
 
-`examples/pytest-plugin/pytest.ini` carries the four values the plugin needs, so
-the command needs nothing else on the line. The example has four tests marked
+`examples/pytest-plugin/pytest.ini` carries every value the plugin needs, including
+the assignee and the milestone a created run requires, so the command needs
+nothing else on the line. The example has four tests marked
 `@TR(1)`, `@TR(2)`, `@TR(11)` and `@TR(18)`, which are cases in the demo Payments
 project, and one of them fails on purpose. The plugin creates a run from the
 filter, pushes four results, and prints the run key and a 75% pass rate. Look at
