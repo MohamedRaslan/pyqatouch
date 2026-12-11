@@ -2,7 +2,7 @@
 
 A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
 
-![pyqatouch in the terminal: cases filter, a run created from that filter, then the run read back](docs/assets/filtered-run.gif)
+<img src="docs/assets/filtered-run.gif" width="760" alt="pyqatouch in the terminal: cases filter, a run created from that filter, then the run read back">
 
 [![PyPI version](https://img.shields.io/pypi/v/pyqatouch)](https://pypi.org/project/pyqatouch/)
 [![Tests and lint](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml)
