@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import subprocess
+import sys
 
 import pytest
 
@@ -61,3 +63,54 @@ def test_a_hand_override_wins_without_reading_the_commits() -> None:
     """The lever is there for a person, and it is explicit, not inferred."""
     assert next_version.bump_kind(["fix: small"]) == "patch"
     assert next_version.next_version("0.2.0", "major") == "1.0.0"
+
+
+def test_every_commit_is_read() -> None:
+    """git separates -z records with NUL. Without -z every record after the
+    first starts on a blank line and was skipped as an empty message."""
+    log = "feat: one\nbody line\n\x00fix: two\n\x00docs: three\n"
+    messages = next_version.messages_from_log(log)
+    assert [message.splitlines()[0] for message in messages] == [
+        "feat: one",
+        "fix: two",
+        "docs: three",
+    ]
+    assert next_version.bump_kind(messages) == "minor"
+
+
+def test_a_breaking_footer_in_any_commit_counts() -> None:
+    log = "fix: one\n\nBREAKING CHANGE: the signature moved\n\x00fix: two\n"
+    messages = next_version.messages_from_log(log)
+    assert next_version.bump_kind(messages) == "major"
+    assert next_version.next_version("0.2.0", "major") == "1.0.0"
+
+
+def test_a_feat_inside_a_body_is_not_a_feat() -> None:
+    log = "fix: one\nthis also mentions feat: something in the body\n"
+    assert next_version.bump_kind(next_version.messages_from_log(log)) == "patch"
+
+
+def test_the_kind_flag_reports_the_kind(tmp_path: pathlib.Path) -> None:
+    messages = tmp_path / "log"
+    messages.write_text("feat: add a thing\nfix: tidy\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(SPEC.origin), "0.2.0", "--message-file", str(messages), "--kind"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "minor"
+
+
+def test_a_feat_anywhere_in_the_log_is_a_minor(tmp_path: pathlib.Path) -> None:
+    messages = tmp_path / "log"
+    messages.write_text("fix: tidy\nfeat: add a thing\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(SPEC.origin), "0.2.0", "--message-file", str(messages)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "0.3.0"
