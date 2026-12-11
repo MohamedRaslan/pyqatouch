@@ -71,9 +71,13 @@ default-groups = ["dev", "docs"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyqatouch"]
+# The fake server and the demo are how the tests run and how the project is
+# shown; they are not part of what people install.
+exclude = ["src/pyqatouch/fake", "src/pyqatouch/demo.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/pyqatouch", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/pyqatouch", "README.md", "CHANGELOG.md", "LICENSE"]
+exclude = ["src/pyqatouch/fake", "src/pyqatouch/demo.py"]
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]

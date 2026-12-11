@@ -1,4 +1,4 @@
-name: code-test
+name: Tests and lint
 
 on:
   push:
@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   lint:
+    name: Lint (ruff, mypy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +31,7 @@ jobs:
         run: uv run mypy src
 
   test:
+    name: Test on Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -51,6 +53,7 @@ jobs:
         run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
 
   docs:
+    name: Build the docs site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,6 +68,7 @@ jobs:
         run: uv run mkdocs build --strict
 
   build:
+    name: Build the package
     runs-on: ubuntu-latest
     needs: [lint, test]
     steps:
@@ -74,3 +78,5 @@ jobs:
         run: uv build
       - name: Check metadata
         run: uvx twine check dist/*
+      - name: Refuse to ship the fake, the demo or the integration tests
+        run: ./scripts/check_artifacts.py dist/*.whl dist/*.tar.gz

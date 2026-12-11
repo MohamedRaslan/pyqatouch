@@ -1,4 +1,4 @@
-name: release
+name: Publish to PyPI (version from commits, needs approval)
 
 # Dispatch only. No push, no tag and no schedule reaches this file, and every
 # job below refuses to run unless the ref is main, so a dispatch aimed at a
@@ -7,10 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Which part of the version to bump before publishing
+        description: >-
+          auto reads the commits since the last tag: fix is a patch, feat is a
+          minor, a ! or a BREAKING CHANGE footer is a major, highest wins.
+          The other choices override that, on purpose, by hand.
         type: choice
-        options: [patch, minor, major]
-        default: patch
+        options: [auto, patch, minor, major]
+        default: auto
       confirm:
         description: Type PUBLISH to confirm this is a real release
         required: true
@@ -25,9 +28,13 @@ concurrency:
 
 jobs:
   gate:
-    name: Test everything, then check the version is new
+    name: Test everything, then work out and check the version
     if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      current: ${{ steps.next.outputs.current }}
+      kind: ${{ steps.next.outputs.kind }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,12 +54,32 @@ jobs:
         run: uv build
       - name: Check the metadata
         run: uvx twine check dist/*
+      - name: Refuse to ship the fake, the demo or the integration tests
+        run: ./scripts/check_artifacts.py dist/*.whl dist/*.tar.gz
+      - name: Work out the next version from the commits
+        id: next
+        run: |
+          current=$(uv version --short)
+          if [ "${{ inputs.bump }}" = "auto" ]; then
+            kind=$(./scripts/next_version.py "$current" --from-git --kind)
+            version=$(./scripts/next_version.py "$current" --from-git)
+          else
+            kind="${{ inputs.bump }}"
+            version=$(./scripts/next_version.py "$current" --override "$kind")
+          fi
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "the commits say $kind: $current -> $version"
+
       - name: Refuse a version that is already on PyPI
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
         run: |
           uv run --no-project python - <<'PY'
-          import json, pathlib, tomllib, urllib.error, urllib.request
+          import json, os, pathlib, tomllib, urllib.error, urllib.request
 
-          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          version = os.environ["VERSION"]
           url = "https://pypi.org/pypi/pyqatouch/json"
           try:
               with urllib.request.urlopen(url, timeout=30) as response:
@@ -62,7 +89,10 @@ jobs:
                   raise
               published = []
           if version in published:
-              raise SystemExit(f"pyqatouch {version} is already on PyPI; bump before releasing")
+              raise SystemExit(
+                  f"pyqatouch {version} is already on PyPI; the commits suggest {version}, "
+                  "so a release already covers them. Nothing to publish."
+              )
           print(f"{version} is new; PyPI has {published or 'nothing yet'}")
           PY
       - uses: actions/upload-artifact@v4
@@ -84,8 +114,8 @@ jobs:
         run: echo "approved by ${{ github.actor }} for ${{ github.sha }}"
 
   publish:
-    name: Bump, tag and publish to PyPI
-    needs: approve
+    name: Tag the version the gate worked out, and publish
+    needs: [gate, approve]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -100,11 +130,16 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: astral-sh/setup-uv@v5
-      - name: Bump the version in both places
+      - name: Set the version the gate worked out, in both places
         id: bump
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
         run: |
-          uv version --bump "${{ inputs.bump }}"
+          uv version "$VERSION"
           version=$(uv version --short)
+          if [ "$version" != "$VERSION" ]; then
+            echo "uv set $version, the gate said $VERSION"; exit 1
+          fi
           python - "$version" <<'PY'
           import pathlib, re, sys
           version = sys.argv[1]

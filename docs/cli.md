@@ -235,3 +235,7 @@ pyqatouch flows report --project Payments --run vw8Ml
 pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
 ```
 
+!!! tip "A tour, if you want one before touching a real instance"
+    The repository carries a try-it-out branch with a local fake QA Touch and a
+    recorded tour of `doctor`, `cases filter`, `flows create-run` and
+    `flows report`. None of it is part of the package you install.
