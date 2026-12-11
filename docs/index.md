@@ -19,9 +19,6 @@ A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
 
 </div>
 
-If you run pytest, the plugin [pytest-qatouch](https://mohamedraslan.github.io/pytest-qatouch/)
-is the way to get a run and its results without writing any of this yourself.
-
 ## Install
 
 ```shell

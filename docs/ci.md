@@ -43,10 +43,8 @@ neither is needed.
 `flows report` exits `1` on a red run, so a second step can gate on the pass
 rate.
 
-Or one line, with the reusable action from
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch): its inputs,
-outputs and examples are in
-[the plugin's own documentation](https://mohamedraslan.github.io/pytest-qatouch/action/).
+Or one `uses:` line with the reusable action in
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch).
 
 
 ## GitLab CI

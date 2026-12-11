@@ -5,6 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+[![Also for pytest: pytest-qatouch](https://img.shields.io/badge/also%20for%20pytest-pytest--qatouch-2ea44f?logo=pytest&logoColor=white)](https://github.com/MohamedRaslan/pytest-qatouch)
+
 A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, and a
 `pyqatouch` CLI built on the same client.
 
@@ -43,35 +45,6 @@ Check it before writing anything:
 ```shell
 pyqatouch doctor
 ```
-
-## Push a pytest run
-
-```shell
-pip install pytest-qatouch
-```
-
-```ini
-# pytest.ini
-[pytest]
-qatouch = true
-qatouch-project-key = ACME
-qatouch-testrun-key = vw8Ml
-```
-
-```python
-import pytest
-
-
-@pytest.mark.qatouch(TR=12)  # TR= and the case number. Not code=.
-def test_checkout():
-    assert True
-```
-
-`pytest` now pushes one result per marked test into run `vw8Ml` and prints the
-run's pass rate. Add `--qatouch-fail-on-red` to fail the build when the run is
-not green. To let the plugin create the run instead, drop `qatouch-testrun-key`
-and add `qatouch-assign-to` and `qatouch-milestone`: QA Touch refuses a run with
-neither.
 
 ## Why this one
 
@@ -311,32 +284,6 @@ See [docs/local-fake.md](docs/local-fake.md) for the demo data, the
 `PYQATOUCH_FAKE_*` settings, resetting, and using `FakeServer` in tests. Nothing
 is deployed or published by any of this.
 
-## The pytest plugin
-
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch) marks each
-test with the QA Touch case it covers, creates the run for you, pushes the
-results and can fail the session when the run is not green. It speaks to QA
-Touch through this library, so it inherits the pagination, the retries and the
-rate limiter instead of keeping its own copy of the API.
-
-Run the example in this repository, with no account:
-
-```shell
-uv sync
-uv pip install pytest-qatouch
-python -m pyqatouch.fake --port 8931 &
-export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
-pytest examples/pytest-plugin
-```
-
-The four tests in `examples/pytest-plugin` are marked `@TR(1)`, `@TR(2)`,
-`@TR(11)` and `@TR(18)`, which are cases in the fake's Payments project, and one
-of them fails on purpose. The plugin reads `examples/pytest-plugin/pytest.ini`,
-creates a run from `qatouch-filter`, pushes four results and prints `75.0%` with
-the failing case named. Fix the assertion and run it again for a green run; add
-`--qatouch-fail-on-red` to make the session fail whenever the run is not green.
-[docs/pytest-plugin.md](docs/pytest-plugin.md) has every option and its default.
-
 ## Documentation
 
 The full documentation lives in [`docs/`](docs/) and is built with MkDocs
@@ -347,14 +294,12 @@ Material:
 | [Quickstart](docs/quickstart.md) | install, credentials, first call |
 | [Configuration](docs/configuration.md) | every variable, flag and file, with defaults |
 | [Local fake and Docker](docs/local-fake.md) | the fake QA Touch, the demo data, Compose |
-| [pytest plugin](docs/pytest-plugin.md) | the plugin options, and a run against the fake |
 | [Python API](docs/python-api.md) | the client, every section, pagination, errors |
 | [Flows](docs/flows.md) | `CaseFilter`, filtered runs, JUnit sync, run reports |
 | [CLI](docs/cli.md) | every command with its flags |
 | [CI and JUnit](docs/ci.md) | GitHub Actions, GitLab CI, pytest |
 | [Rate limits](docs/rate-limits.md) | the bucket, the cool-down, tuning |
 | [API coverage](docs/api-coverage.md) | the endpoint-by-endpoint audit |
-| [Demos](docs/demos.md) | the demo catalogue and the recording scripts |
 | [Publishing](docs/publishing.md) | how a release is cut |
 
 ```shell
@@ -433,12 +378,8 @@ documentation, and the Pages and PyPI workflows.
 
 Next, in the order that makes sense:
 
-1. **Release 0.2.0**: tag it and publish it.
-2. **`pytest-qatouch` 1.0**: the plugin now creates the run itself and ships a
-   reusable GitHub Action, so a pipeline is one `uses:` line.
-3. **Recorded demos**: the slots and the English scripts are ready in
-   [docs/demos.md](docs/demos.md).
-4. **Attachments beyond results and defects**: the API takes files on those two
+1. **First public release**: tag it and publish it.
+2. **Attachments beyond results and defects**: the API takes files on those two
    endpoints only, so anything more has to start on the QA Touch side.
 
 ## Contributing
