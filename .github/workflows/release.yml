@@ -1,0 +1,129 @@
+name: release
+
+# Dispatch only. No push, no tag and no schedule reaches this file, and every
+# job below refuses to run unless the ref is main, so a dispatch aimed at a
+# branch cannot publish anything.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to bump before publishing
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      confirm:
+        description: Type PUBLISH to confirm this is a real release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Test everything, then check the version is new
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: uv sync --all-extras --dev
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Typecheck
+        run: uv run mypy src
+      - name: Test
+        run: uv run pytest -q
+      - name: Build the sdist and the wheel
+        run: uv build
+      - name: Check the metadata
+        run: uvx twine check dist/*
+      - name: Refuse a version that is already on PyPI
+        run: |
+          uv run --no-project python - <<'PY'
+          import json, pathlib, tomllib, urllib.error, urllib.request
+
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          url = "https://pypi.org/pypi/pyqatouch/json"
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  published = sorted(json.load(response)["releases"])
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              published = []
+          if version in published:
+              raise SystemExit(f"pyqatouch {version} is already on PyPI; bump before releasing")
+          print(f"{version} is new; PyPI has {published or 'nothing yet'}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  approve:
+    name: Wait for a person to approve
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The reviewers live on the environment, not in this file. Until one of
+    # them approves in the run's page, nothing below this job starts.
+    environment:
+      name: release-approval
+    steps:
+      - name: Record who approved
+        run: echo "approved by ${{ github.actor }} for ${{ github.sha }}"
+
+  publish:
+    name: Bump, tag and publish to PyPI
+    needs: approve
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyqatouch
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v5
+      - name: Bump the version in both places
+        id: bump
+        run: |
+          uv version --bump "${{ inputs.bump }}"
+          version=$(uv version --short)
+          python - "$version" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          path = pathlib.Path("src/pyqatouch/_version.py")
+          text = path.read_text()
+          path.write_text(re.sub(r'__version__ = "[^"]+"', f'__version__ = "{version}"', text))
+          PY
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml uv.lock src/pyqatouch/_version.py
+          git commit -m "chore: release v${{ steps.bump.outputs.version }}"
+          git tag "v${{ steps.bump.outputs.version }}"
+          git push origin HEAD:main
+          # pushed with GITHUB_TOKEN, so this tag does not start publish.yml
+          git push origin "v${{ steps.bump.outputs.version }}"
+      - name: Build the artifacts to publish
+        run: uv build
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
