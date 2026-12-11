@@ -20,6 +20,29 @@ The package is ready to go to PyPI; nothing is published yet.
 3. In the GitHub repo, create the `pypi` environment (Settings ->
    Environments), and optionally require a reviewer on it.
 
+## What decides the version
+
+Nobody edits the version by hand. The release workflow reads the commits since
+the last tag and applies the rule everybody already knows:
+
+| the commit says | the bump |
+| --- | --- |
+| `fix:`, `perf:`, `refactor:`, `docs:`, `chore:`, `ci:`, `test:`, anything else | patch |
+| `feat: ...` | minor |
+| `feat!: ...`, `fix!: ...`, or a `BREAKING CHANGE:` footer | major |
+
+The highest one wins across every commit since the last tag. Two limits keep it
+honest: a commit that is not written in the conventional form counts as a patch,
+never as a minor or a major, because the history has not said it is bigger; and
+a breaking change is only ever a major when the commit says so with a `!` or a
+`BREAKING CHANGE:` footer, never because the change looked big. With no commits
+since the last tag there is nothing to release, and the gate stops rather than
+publishing the same version again.
+
+`scripts/next_version.py` does that and has its own tests; `uv run pytest
+tests/test_next_version.py` runs them. The workflow's `bump` input is `auto` by
+default and the other three choices are a deliberate hand on the lever.
+
 ## Cutting a release
 
 ```shell
