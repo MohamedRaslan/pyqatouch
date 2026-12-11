@@ -12,8 +12,8 @@ A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
 - **Safe by default.** Pagination that follows the API, retries with backoff, a
   client-side rate limiter that listens to `429`, and a `--dry-run` on every
   write.
-- **Typed and tested.** `py.typed`, mypy clean, and a fake QA Touch API so the
-  suite never touches the network.
+- **Typed and tested.** `py.typed`, mypy clean, and a suite that runs against a
+  local stand-in instead of the network, so it is fast and hermetic.
 - **Honest about the edges.** [Limits](limits.md) lists what the QA Touch API
   will not do, found by running this client against a live instance.
 

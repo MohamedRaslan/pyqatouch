@@ -76,18 +76,6 @@ pyqatouch results update-many --project DEMO --run vw8Ml \
 
 When the plan looks right, drop `--dry-run`.
 
-## See it without credentials
-
-`scripts/demo_offline.py` starts a local fake of the QA Touch API and runs the
-real CLI against it:
-
-```shell
-uv run python scripts/demo_offline.py
-```
-
-The repository carries a try-it-out branch with recorded demos of these
-commands and the local fake behind them. None of that is in the package.
-
 ## Next
 
 - [Flows](flows.md) for the multi-step operations.
