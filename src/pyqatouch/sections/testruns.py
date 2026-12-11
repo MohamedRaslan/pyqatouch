@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import typing
 
-from pyqatouch.exceptions import QATouchValidationError
+from pyqatouch.exceptions import QATouchNotFoundError, QATouchValidationError
 from pyqatouch.models import Record, unwrap_one
 from pyqatouch.sections.base import BaseSection
 from pyqatouch.utils import open_files
@@ -62,8 +62,19 @@ class TestRuns(BaseSection):
         return self._count(f"count/allTestRuns/{project_key}")
 
     def get_detail(self, project_key: str, testrun_key: str) -> Record:
-        """Header information for one test run."""
-        return self._one(f"getTestRundetails/{project_key}/{testrun_key}")
+        """Header information for one test run.
+
+        An unknown key comes back as HTTP 200 with ``{"msg": "No Test Run
+        found"}`` and no run on it, which used to look like a successful read
+        of an empty run. It raises :class:`QATouchNotFoundError` now.
+        """
+        record = self._one(f"getTestRundetails/{project_key}/{testrun_key}")
+        if not record.pick("testrun_key", "testrun", "name"):
+            raise QATouchNotFoundError(
+                f"test run {testrun_key!r} does not exist in project {project_key!r}"
+                + (f" (the instance said: {record.get('msg')})" if record.get("msg") else "")
+            )
+        return record
 
     def get_results(
         self,
