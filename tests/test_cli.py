@@ -439,8 +439,19 @@ def test_flows_create_run_json_returns_the_plan(fake: FakeQATouch, capsys: typin
 
     code, out = run(
         [
-            "flows", "create-run", "--project", "DEMO", "--name", "Nightly", "--case", "C1",
-            "--assign-to", "U1", "--release", "R1", "--json",
+            "flows",
+            "create-run",
+            "--project",
+            "DEMO",
+            "--name",
+            "Nightly",
+            "--case",
+            "C1",
+            "--assign-to",
+            "U1",
+            "--release",
+            "R1",
+            "--json",
         ],
         capsys,
     )

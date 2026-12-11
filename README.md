@@ -65,7 +65,8 @@ qatouch-testrun-key = vw8Ml
 ```python
 import pytest
 
-@pytest.mark.qatouch(TR=12)      # TR= and the case number. Not code=.
+
+@pytest.mark.qatouch(TR=12)  # TR= and the case number. Not code=.
 def test_checkout():
     assert True
 ```
