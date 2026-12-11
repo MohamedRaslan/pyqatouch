@@ -1,0 +1,60 @@
+name: Bug report
+description: Something behaved differently from what the documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Redact first.** Your QA Touch subdomain and your api-token are
+        credentials. Write `acme` where your subdomain was and `...` where the
+        token was. If you already posted one, revoke it in QA Touch (User menu
+        -> Edit profile -> Generate API Key) instead of editing the issue.
+  - type: input
+    id: version
+    attributes:
+      label: pyqatouch version
+      description: The output of `pyqatouch --version`.
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and platform
+      description: The output of `python --version`, and the OS if it might matter.
+      placeholder: "3.12.4 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command or the code
+      description: The smallest thing that shows the problem, with the token and the subdomain removed.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The traceback or the response body, redacted. If the client raised, the exception class and message.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: And where the documentation says so, if it does.
+    validations:
+      required: true
+  - type: dropdown
+    id: base-url
+    attributes:
+      label: Was this against a real instance or the local fake?
+      options:
+        - A real QA Touch instance
+        - The local fake (pyqatouch.fake or the Docker setup)
+        - Both
+    validations:
+      required: true
