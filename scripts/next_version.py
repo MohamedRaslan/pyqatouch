@@ -73,6 +73,18 @@ def next_version(current: str, kind: str) -> str:
     raise SystemExit("nothing to release: no commit since the last tag")
 
 
+def messages_from_log(log: str) -> list[str]:
+    """One message per commit from ``git log -z --format=%s%n%b`` output.
+
+    Each message keeps the subject and the body, because a ``BREAKING CHANGE:``
+    footer lives in the body and decides a major bump.
+
+    ``-z`` matters: without it git separates records with a newline, so every
+    record after the first starts with a blank line and its subject was lost.
+    """
+    return [chunk.strip("\n") for chunk in log.split("\x00") if chunk.strip()]
+
+
 def messages_from_git() -> tuple[list[str], str]:
     tag = subprocess.run(
         ["git", "describe", "--tags", "--abbrev=0", "--match", "v*"],
@@ -82,13 +94,9 @@ def messages_from_git() -> tuple[list[str], str]:
     last = tag.stdout.strip() if tag.returncode == 0 else ""
     span = f"{last}..HEAD" if last else "HEAD"
     log = subprocess.run(
-        ["git", "log", span, "--format=%s%n%b%x00"], capture_output=True, text=True, check=True
+        ["git", "log", span, "-z", "--format=%s%n%b"], capture_output=True, text=True, check=True
     )
-    entries = [chunk for chunk in log.stdout.split("\x00") if chunk.strip()]
-    subjects = [entry.splitlines()[0] for entry in entries]
-    if any(has_breaking_footer(entry) for entry in entries):
-        subjects = [f"{subject}!" for subject in subjects]
-    return subjects, last or "(no tag yet)"
+    return messages_from_log(log.stdout), last or "(no tag yet)"
 
 
 def main() -> int:
@@ -96,7 +104,9 @@ def main() -> int:
     parser.add_argument("current", help="the version in pyproject.toml")
     parser.add_argument("--from-git", action="store_true", help="read the commits from git")
     parser.add_argument("--message-file", help="one commit subject per line instead")
-    parser.add_argument("--kind", help="only report the kind: patch, minor or major")
+    parser.add_argument(
+        "--kind", action="store_true", help="only report the kind: patch, minor or major"
+    )
     parser.add_argument(
         "--override",
         choices=["patch", "minor", "major"],
