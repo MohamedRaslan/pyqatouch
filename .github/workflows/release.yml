@@ -36,10 +36,10 @@ jobs:
       current: ${{ steps.next.outputs.current }}
       kind: ${{ steps.next.outputs.kind }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10
       - name: Install
         run: uv sync --all-extras --dev
       - name: Lint
@@ -100,7 +100,7 @@ jobs:
               )
           print(f"{version} is new; PyPI has {published or 'nothing yet'}")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -130,11 +130,11 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10
       - name: Set the version the gate worked out, in both places
         id: bump
         env:
