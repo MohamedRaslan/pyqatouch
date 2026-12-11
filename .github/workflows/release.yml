@@ -1,4 +1,4 @@
-name: Publish to PyPI (version from commits, needs approval)
+name: Publish to PyPI
 
 # Dispatch only. No push, no tag and no schedule reaches this file, and every
 # job below refuses to run unless the ref is main, so a dispatch aimed at a
@@ -161,8 +161,8 @@ jobs:
           git commit -m "chore: release v${{ steps.bump.outputs.version }}"
           git tag -a "v${{ steps.bump.outputs.version }}" -m "pyqatouch ${{ steps.bump.outputs.version }}"
           # Only the tag is pushed: main requires a pull request, so the release
-          # commit stays with the tag. Pushed with GITHUB_TOKEN, so this tag does
-          # not start publish.yml.
+          # commit stays with the tag. No workflow runs on tags, so nothing else
+          # fires from it.
           git push origin "v${{ steps.bump.outputs.version }}"
       - name: Build the artifacts to publish
         run: uv build
