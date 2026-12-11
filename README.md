@@ -2,13 +2,13 @@
 
 A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
 
-<img src="docs/assets/filtered-run.gif" width="760" alt="pyqatouch in the terminal: cases filter, a run created from that filter, then the run read back">
+<img src="https://raw.githubusercontent.com/MohamedRaslan/pyqatouch/main/docs/assets/filtered-run.gif" width="760" alt="pyqatouch in the terminal: cases filter, a run created from that filter, then the run read back">
 
 [![PyPI version](https://img.shields.io/pypi/v/pyqatouch)](https://pypi.org/project/pyqatouch/)
 [![Tests and lint](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml)
 [![Docs site](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/docs.yml/badge.svg)](https://mohamedraslan.github.io/pyqatouch/)
-[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/MohamedRaslan/pyqatouch/blob/main/pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/MohamedRaslan/pyqatouch/blob/main/LICENSE)
 
 [![Also for pytest: pytest-qatouch](https://img.shields.io/badge/also%20for%20pytest-pytest--qatouch-2ea44f?logo=pytest&logoColor=white)](https://github.com/MohamedRaslan/pytest-qatouch)
 
@@ -64,7 +64,7 @@ requirements, workspaces.
   results without blocking its event loop.
 
 A few things the QA Touch API does not expose cannot be done from here either.
-[Limits](docs/limits.md) lists every one of them, found by running this client
+[Limits](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/limits.md) lists every one of them, found by running this client
 against a live instance.
 
 ## Create a run from a filter
@@ -186,7 +186,7 @@ Credentials resolve in this order: arguments, then the environment, then a
 | `PYQATOUCH_INCLUDE_EXTERNAL_LOGS` | off | also show `httpx` and `httpcore` | hidden |
 
 The full reference (config file layout, CLI flags, the fake's variables) is in
-[docs/configuration.md](docs/configuration.md). `.env.example` is a template.
+[docs/configuration.md](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/configuration.md). `.env.example` is a template.
 
 Exit codes are a contract you can script against: `0` success (and a green run
 for `flows report`), `1` the API said no or the run is red, `2` bad input or
@@ -243,7 +243,7 @@ export QATOUCH_DOMAIN=demo QATOUCH_API_TOKEN=demo-token
 export QATOUCH_BASE_URL=http://127.0.0.1:8080/api/v1/
 ```
 
-See [docs/local-fake.md](docs/local-fake.md) for the demo data, the
+See [docs/local-fake.md](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/local-fake.md) for the demo data, the
 `PYQATOUCH_FAKE_*` settings, resetting, and using `FakeServer` in tests. Nothing
 is deployed or published by any of this.
 
@@ -264,20 +264,20 @@ checkout: neither is in what `pip install pyqatouch` gives you.
 
 ## Documentation
 
-The full documentation lives in [`docs/`](docs/) and is built with MkDocs
+The full documentation lives in [`docs/`](https://github.com/MohamedRaslan/pyqatouch/tree/main/docs) and is built with MkDocs
 Material:
 
 | page | what is in it |
 | --- | --- |
-| [Quickstart](docs/quickstart.md) | install, credentials, first call |
-| [Configuration](docs/configuration.md) | every variable, flag and file, with defaults |
-| [Local fake and Docker](docs/local-fake.md) | the fake QA Touch, the demo data, Compose |
-| [Python API](docs/python-api.md) | the client, every section, pagination, errors |
-| [Flows](docs/flows.md) | `CaseFilter`, filtered runs, JUnit sync, run reports |
-| [CLI](docs/cli.md) | every command with its flags |
-| [CI and JUnit](docs/ci.md) | GitHub Actions, GitLab CI, pytest |
-| [Rate limits](docs/rate-limits.md) | the bucket, the cool-down, tuning |
-| [API coverage](docs/api-coverage.md) | the endpoint-by-endpoint audit |
+| [Quickstart](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/quickstart.md) | install, credentials, first call |
+| [Configuration](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/configuration.md) | every variable, flag and file, with defaults |
+| [Local fake and Docker](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/local-fake.md) | the fake QA Touch, the demo data, Compose |
+| [Python API](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/python-api.md) | the client, every section, pagination, errors |
+| [Flows](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/flows.md) | `CaseFilter`, filtered runs, JUnit sync, run reports |
+| [CLI](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/cli.md) | every command with its flags |
+| [CI and JUnit](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/ci.md) | GitHub Actions, GitLab CI, pytest |
+| [Rate limits](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/rate-limits.md) | the bucket, the cool-down, tuning |
+| [API coverage](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/api-coverage.md) | the endpoint-by-endpoint audit |
 
 ```shell
 uv sync
@@ -290,7 +290,7 @@ deploys it to GitHub Pages from `main`.
 ## API coverage
 
 All 48 documented endpoints are implemented, tested and exposed on the CLI;
-[docs/api-coverage.md](docs/api-coverage.md) has the row-by-row table, plus the
+[docs/api-coverage.md](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/api-coverage.md) has the row-by-row table, plus the
 handful of endpoints QA Touch answers but does not document.
 
 ## Limits
@@ -298,7 +298,7 @@ handful of endpoints QA Touch answers but does not document.
 Everything below was found by running this client against a live QA Touch
 instance, not by reading the docs. They are gaps in the API or in this client,
 listed so nobody discovers them by surprise. The same list, with what each one
-means in practice, is on the docs site at [Limits](docs/limits.md).
+means in practice, is on the docs site at [Limits](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/limits.md).
 
 - **Test plans are read only.** The client lists and counts them
   (`getAllTestPlan`, `countTestPlan`). There is no way to create one:
@@ -359,10 +359,10 @@ Next, in the order that makes sense:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The commit message decides the next
+See [CONTRIBUTING.md](https://github.com/MohamedRaslan/pyqatouch/blob/main/CONTRIBUTING.md). The commit message decides the next
 version, so it is load-bearing: `feat:` is a
 minor, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/MohamedRaslan/pyqatouch/blob/main/LICENSE).
