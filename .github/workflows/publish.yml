@@ -1,4 +1,4 @@
-name: publish
+name: Publish to TestPyPI or PyPI (manual)
 
 on:
   push:
@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   build:
+    name: Build and check the package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +52,7 @@ jobs:
           path: dist/
 
   publish-testpypi:
+    name: Upload to TestPyPI
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.repository == 'testpypi'
     runs-on: ubuntu-latest
@@ -69,6 +71,7 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
 
   publish-pypi:
+    name: Upload to PyPI
     needs: build
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.repository == 'pypi')
     runs-on: ubuntu-latest
