@@ -95,7 +95,11 @@ def test_run_summary_matches_the_seed(qa: QATouch, demo: FakeServer) -> None:
 
 def test_create_run_and_push_results_by_code(qa: QATouch) -> None:
     plan = qa.flows.create_run_from_filter(
-        "PAY", "Local run", __import__("pyqatouch").CaseFilter(modules=["M3"], mode="automation")
+        "PAY",
+        "Local run",
+        __import__("pyqatouch").CaseFilter(modules=["M3"], mode="automation"),
+        assign_to=qa.testruns.available_users("PAY")[0]["user_key"],
+        release=qa.releases.get_list("PAY")[0]["milestone_key"],
     )
     assert plan.run_key
     results = qa.testruns.get_results("PAY", plan.run_key)

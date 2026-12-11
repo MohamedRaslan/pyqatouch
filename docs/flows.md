@@ -63,14 +63,19 @@ plan = qatouch.flows.create_run_from_filter(
     "Payments",  # project key or name
     "Nightly 2026-12-10",
     CaseFilter(modules=["M1"], mode="automation"),
-    assign_to="U1",  # optional user key
-    release="REL1",  # optional release (milestone) key
+    assign_to="U1",  # required: QA Touch refuses a run with no assignee
+    release="REL1",  # required: QA Touch refuses a run with no milestone
     tags="nightly",  # optional, specific runs only
     dry_run=False,
 )
 
 print(plan.run_key, plan.endpoint, len(plan.case_keys))
 ```
+
+A run needs an assignee and a milestone. Both were optional until the first
+run against a live instance, which answered `The parameter assignTo is missing`
+and then `The parameter milestoneKey is missing` with HTTP 400. Pass both, or
+the call raises `QATouchValidationError` before it reaches the network.
 
 It picks the cheapest endpoint that can express the filter:
 

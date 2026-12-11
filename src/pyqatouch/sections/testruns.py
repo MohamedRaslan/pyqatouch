@@ -5,9 +5,29 @@ from __future__ import annotations
 import typing
 
 from pyqatouch.exceptions import QATouchValidationError
-from pyqatouch.models import Record
+from pyqatouch.models import Record, unwrap_one
 from pyqatouch.sections.base import BaseSection
 from pyqatouch.utils import open_files
+
+
+def require_run_targets(assign_to: str | None, milestone_key: str | None) -> None:
+    """QA Touch rejects a run with no assignee or no milestone.
+
+    Both were optional here until the first live run, where the instance
+    answered ``The parameter assignTo is missing`` and then
+    ``The parameter milestoneKey is missing`` with HTTP 400. Saying so before
+    the call turns that into an error that names what to pass.
+    """
+    if not assign_to:
+        raise QATouchValidationError(
+            "assign_to is required: QA Touch rejects a run with no assignee. "
+            "Pass a user key from the project's users, e.g. assign_to='b92R'."
+        )
+    if not milestone_key:
+        raise QATouchValidationError(
+            "milestone_key is required: QA Touch rejects a run with no milestone. "
+            "Pass a release key from `releases list`, e.g. milestone_key='kXKe'."
+        )
 
 
 class TestRuns(BaseSection):
@@ -114,16 +134,19 @@ class TestRuns(BaseSection):
         """Create a run from an explicit list of case keys."""
         if not case_ids:
             raise QATouchValidationError("at least one case id is required")
-        return self._post_one(
-            "testRun/specific",
-            params={
-                "projectKey": project_key,
-                "testRun": test_run,
-                "assignTo": assign_to,
-                "milestoneKey": milestone_key,
-                "caseId[]": list(case_ids),
-                "tags": tags,
-            },
+        require_run_targets(assign_to, milestone_key)
+        return unwrap_one(
+            self._post_one(
+                "testRun/specific",
+                params={
+                    "projectKey": project_key,
+                    "testRun": test_run,
+                    "assignTo": assign_to,
+                    "milestoneKey": milestone_key,
+                    "caseId[]": list(case_ids),
+                    "tags": tags,
+                },
+            )
         )
 
     def create_from_modules(
@@ -141,16 +164,19 @@ class TestRuns(BaseSection):
             raise QATouchValidationError("at least one module key is required")
         if mode and mode.lower() not in {"automation", "manual"}:
             raise QATouchValidationError("mode must be 'automation' or 'manual'")
-        return self._post_one(
-            "testRun/specific/module/mode",
-            params={
-                "projectKey": project_key,
-                "testRun": test_run,
-                "assignTo": assign_to,
-                "milestoneKey": milestone_key,
-                "moduleKey[]": list(module_keys),
-                "mode": mode,
-            },
+        require_run_targets(assign_to, milestone_key)
+        return unwrap_one(
+            self._post_one(
+                "testRun/specific/module/mode",
+                params={
+                    "projectKey": project_key,
+                    "testRun": test_run,
+                    "assignTo": assign_to,
+                    "milestoneKey": milestone_key,
+                    "moduleKey[]": list(module_keys),
+                    "mode": mode,
+                },
+            )
         )
 
     # -- helpers --------------------------------------------------------

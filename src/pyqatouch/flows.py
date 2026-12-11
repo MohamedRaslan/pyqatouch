@@ -28,6 +28,7 @@ from pyqatouch.exceptions import QATouchValidationError
 from pyqatouch.export import write_report
 from pyqatouch.junit import parse_junit, to_results
 from pyqatouch.models import Record, extract_items
+from pyqatouch.sections.testruns import require_run_targets
 from pyqatouch.utils import chunked
 
 #: Keys a case may use for its module, and for its tags.
@@ -368,6 +369,8 @@ class Flows:
         project_key = self.project_key(project)
         if not run_name or not run_name.strip():
             raise QATouchValidationError("run_name is required")
+        if not dry_run:
+            require_run_targets(assign_to, release)
 
         if case_filter.modules and not case_filter.needs_client_side:
             plan = FlowPlan(

@@ -109,6 +109,29 @@ def as_record(payload: typing.Any) -> Record:
     return Record()
 
 
+def unwrap_one(payload: typing.Any) -> Record:
+    """The row inside an envelope such as ``{"success": true, "data": [{...}]}``.
+
+    Several QA Touch endpoints wrap the row they just created in ``data``,
+    while others answer with the row itself. This flattens both shapes so a
+    caller always gets the record and can read ``testrun_key`` off it.
+    """
+    record = as_record(payload)
+    for key in ("data", "items", "results"):
+        value = record.get(key)
+        if isinstance(value, dict):
+            merged = dict(value)
+        elif isinstance(value, list) and value and isinstance(value[0], dict):
+            merged = dict(value[0])
+        else:
+            continue
+        for meta in ("success", "message"):
+            if meta in record and meta not in merged:
+                merged[meta] = record[meta]
+        return Record(merged)
+    return record
+
+
 def as_records(items: typing.Iterable[typing.Any]) -> list[Record]:
     return [as_record(item) for item in items]
 

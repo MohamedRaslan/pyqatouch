@@ -218,9 +218,11 @@ pyqatouch cases filter --project Payments --filter "mode=automation tag=smoke"
 
 # create the run, look at the plan first
 pyqatouch flows create-run --project Payments --name "Nightly" \
-    --filter "mode=automation tag=smoke" --dry-run
+    --filter "mode=automation tag=smoke" \
+    --assign-to b92R --release kXKe --dry-run
 pyqatouch flows create-run --project Payments --name "Nightly" \
-    --filter "mode=automation tag=smoke"
+    --filter "mode=automation tag=smoke" \
+    --assign-to b92R --release kXKe
 
 # push a CI report into a brand new run
 pyqatouch flows push-junit reports/junit.xml --project Payments \

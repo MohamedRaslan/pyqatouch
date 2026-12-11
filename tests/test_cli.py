@@ -420,6 +420,10 @@ def test_flows_create_run_creates_the_run(fake: FakeQATouch, capsys: typing.Any)
             "C1",
             "--case",
             "C2",
+            "--assign-to",
+            "U1",
+            "--release",
+            "R1",
         ],
         capsys,
     )
@@ -434,7 +438,10 @@ def test_flows_create_run_json_returns_the_plan(fake: FakeQATouch, capsys: typin
     fake.add("POST", "/testRun/specific", {"testrun_key": "RN1"})
 
     code, out = run(
-        ["flows", "create-run", "--project", "DEMO", "--name", "Nightly", "--case", "C1", "--json"],
+        [
+            "flows", "create-run", "--project", "DEMO", "--name", "Nightly", "--case", "C1",
+            "--assign-to", "U1", "--release", "R1", "--json",
+        ],
         capsys,
     )
 
