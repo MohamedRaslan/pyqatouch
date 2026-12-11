@@ -41,7 +41,7 @@ name before it calls anything.
 
 Every write command takes `--dry-run` and prints exactly what it would send.
 
-![a filter, the run created from it, and the run read back](https://mohamedraslan.github.io/pyqatouch/assets/demos/filtered-run.gif)
+![a filter, the run created from it, and the run read back](https://mohamedraslan.github.io/pyqatouch/assets/filtered-run.gif)
 
 ### config
 
