@@ -181,7 +181,7 @@ The same thing from a shell:
 pyqatouch cases filter --project Payments --filter "mode=automation tag=smoke"
 pyqatouch flows create-run --project Payments --name "Nightly" \
     --filter "mode=automation tag=smoke" \
-    --assign-to b92R --release kXKe --dry-run
+    --assign-to U1 --release R1 --dry-run
 ```
 
 ## Push a CI report
