@@ -1,4 +1,4 @@
-name: release
+name: Publish to PyPI (needs approval)
 
 # Dispatch only. No push, no tag and no schedule reaches this file, and every
 # job below refuses to run unless the ref is main, so a dispatch aimed at a

@@ -1,4 +1,4 @@
-name: docs
+name: Docs site
 
 on:
   push:
@@ -29,6 +29,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build the docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +54,7 @@ jobs:
           path: site
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     if: github.event_name != 'pull_request' && vars.DEPLOY_DOCS == 'true'
     runs-on: ubuntu-latest
