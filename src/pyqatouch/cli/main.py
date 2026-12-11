@@ -22,7 +22,7 @@ from pyqatouch.utils import configure_logging
 try:  # the demo is not in the published package, so the command is not either
     from pyqatouch.demo import cmd_demo
 except ImportError:  # pragma: no cover - the published wheel has no demo
-    cmd_demo = None
+    cmd_demo = None  # type: ignore[assignment]
 
 HANDLERS: dict[str, typing.Callable[[Context, argparse.Namespace], int]] = {
     **READ_HANDLERS,
