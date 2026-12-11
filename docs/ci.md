@@ -44,24 +44,10 @@ neither is needed.
 rate.
 
 Or one line, with the reusable action from
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch), which ships
-with the plugin's 1.0 release:
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch): its inputs,
+outputs and examples are in
+[the plugin's own documentation](https://mohamedraslan.github.io/pytest-qatouch/action/).
 
-```yaml
-      - uses: MohamedRaslan/pytest-qatouch@v1
-        with:
-          domain: ${{ secrets.QATOUCH_DOMAIN }}
-          api-token: ${{ secrets.QATOUCH_API_TOKEN }}
-          project-key: ${{ vars.QATOUCH_PROJECT }}
-          run-name: "CI ${{ github.ref_name }} #${{ github.run_number }}"
-          filter: mode=automation
-          assign-to: ${{ vars.QATOUCH_ASSIGN_TO }}
-          milestone: ${{ vars.QATOUCH_MILESTONE }}
-```
-
-It installs the plugin, runs pytest with the right options, creates the run
-and pushes the results. Outputs `run-key` and `pass-rate` are there for a
-later step.
 
 ## GitLab CI
 
