@@ -754,18 +754,34 @@ class Store:
         if not idents:
             raise _InvalidError("caseId[] is required")
         keys = self._resolve_cases(project, idents)
+        assign_to = request.one("assignTo")
+        if not assign_to:
+            raise _InvalidError("The parameter assignTo is missing")
+        milestone_key = request.one("milestoneKey")
+        if not milestone_key:
+            raise _InvalidError("The parameter milestoneKey is missing")
         key = self.add_run(
             project,
             request.need("testRun"),
             keys,
-            milestone_key=request.one("milestoneKey"),
-            assigned_to=request.one("assignTo") or "",
+            milestone_key=milestone_key,
+            assigned_to=assign_to,
         )
+        # the instance wraps the row it created in data, and so does this
         return 200, {
             "success": True,
             "message": "Test run created",
-            "testrun_key": key,
-            "cases": len(keys),
+            "data": [
+                {
+                    "testrun_id": key,
+                    "testrun_key": key,
+                    "project_id": project,
+                    "name": request.need("testRun"),
+                    "assign_user_id": assign_to,
+                    "milestone_id": milestone_key,
+                    "case_count": len(keys),
+                }
+            ],
         }
 
     def _create_run_modules(self, request: Request) -> Response:
@@ -782,18 +798,33 @@ class Store:
         ]
         if not keys:
             raise _InvalidError("no test cases match those modules")
+        assign_to = request.one("assignTo")
+        if not assign_to:
+            raise _InvalidError("The parameter assignTo is missing")
+        milestone_key = request.one("milestoneKey")
+        if not milestone_key:
+            raise _InvalidError("The parameter milestoneKey is missing")
         key = self.add_run(
             project,
             request.need("testRun"),
             keys,
-            milestone_key=request.one("milestoneKey"),
-            assigned_to=request.one("assignTo") or "",
+            milestone_key=milestone_key,
+            assigned_to=assign_to,
         )
         return 200, {
             "success": True,
             "message": "Test run created",
-            "testrun_key": key,
-            "cases": len(keys),
+            "data": [
+                {
+                    "testrun_id": key,
+                    "testrun_key": key,
+                    "project_id": project,
+                    "name": request.need("testRun"),
+                    "assign_user_id": assign_to,
+                    "milestone_id": milestone_key,
+                    "case_count": len(keys),
+                }
+            ],
         }
 
     def _update_status(self, request: Request) -> Response:

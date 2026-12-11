@@ -108,6 +108,10 @@ def tour(server: FakeServer) -> int:
                     "--dry-run",
                 ]
             )
+            # the instance wants a run to have an assignee and a milestone,
+            # so the tour takes the project's first of each
+            assignee = client.testruns.available_users("PAY")[0]["user_key"]
+            milestone = client.releases.get_list("PAY")[0]["milestone_key"]
             _run(
                 [
                     "flows",
@@ -118,6 +122,10 @@ def tour(server: FakeServer) -> int:
                     name,
                     "--filter",
                     "mode=automation tag=smoke",
+                    "--assign-to",
+                    assignee,
+                    "--release",
+                    milestone,
                 ]
             )
             run_key = _find_run(client, "PAY", name)

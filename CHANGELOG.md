@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Creating a run now sends the assignee and the milestone as required, because
+  a live instance answers `The parameter assignTo is missing` and then
+  `The parameter milestoneKey is missing` with HTTP 400. `assign_to` and
+  `milestone_key` raise `QATouchValidationError` before the call instead of
+  failing after it.
+- Run creation returns the created row. The instance wraps it in
+  `{"success": true, "data": [...]}`, which the client did not unwrap, so the
+  run key was lost even when the run had been created.
+- `pyqatouch.fake` now returns that same envelope and refuses a run with no
+  assignee or milestone, so the local fake catches what the live instance
+  caught.
+
 ### Added
 
 - `pyqatouch.fake`: a local, stateful fake QA Touch API with demo data

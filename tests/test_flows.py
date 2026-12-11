@@ -151,7 +151,12 @@ def test_create_run_from_filter_sends_the_case_keys(client: QATouch, fake: FakeQ
     fake.add("POST", "/testRun/specific", {"data": [{"testrun_key": "RN1"}]})
 
     plan = client.flows.create_run_from_filter(
-        "DEMO", "Nightly", CaseFilter(keys=("C1", "C2")), assign_to="U1", tags="nightly"
+        "DEMO",
+        "Nightly",
+        CaseFilter(keys=("C1", "C2")),
+        assign_to="U1",
+        release="R1",
+        tags="nightly",
     )
 
     request = fake.last("POST")
@@ -171,7 +176,11 @@ def test_create_run_from_filter_uses_the_module_endpoint(
     fake.add("POST", "/testRun/specific/module/mode", {"data": [{"testrun_key": "RN2"}]})
 
     plan = client.flows.create_run_from_filter(
-        "DEMO", "Automation sweep", CaseFilter(modules=("M1",), mode="automation")
+        "DEMO",
+        "Automation sweep",
+        CaseFilter(modules=("M1",), mode="automation"),
+        assign_to="U1",
+        release="R1",
     )
 
     request = fake.last("POST")
@@ -196,7 +205,9 @@ def test_create_run_from_filter_needs_a_match(client: QATouch, fake: FakeQATouch
     fake.add("GET", "/getAllTestCases/DEMO", {"data": [], "meta": {"last_page": 1}})
 
     with pytest.raises(QATouchValidationError, match="matched no test cases"):
-        client.flows.create_run_from_filter("DEMO", "Nightly", CaseFilter(title_contains="nope"))
+        client.flows.create_run_from_filter(
+            "DEMO", "Nightly", CaseFilter(title_contains="nope"), assign_to="U1", release="R1"
+        )
 
 
 def test_create_run_from_filter_needs_a_name(client: QATouch) -> None:
@@ -208,7 +219,9 @@ def test_project_names_are_resolved(client: QATouch, fake: FakeQATouch) -> None:
     fake.add("GET", "/getAllProjects", [{"project_key": "DEMO", "name": "Payments Demo"}])
     fake.add("POST", "/testRun/specific", {"testrun_key": "RN3"})
 
-    plan = client.flows.create_run_from_filter("Payments Demo", "Nightly", CaseFilter(keys=("C1",)))
+    plan = client.flows.create_run_from_filter(
+        "Payments Demo", "Nightly", CaseFilter(keys=("C1",)), assign_to="U1", release="R1"
+    )
 
     assert plan.project_key == "DEMO"
     assert fake.last("POST").param("projectKey") == "DEMO"
@@ -224,7 +237,11 @@ def test_push_junit_creates_the_run_and_sends_the_results(
     fake.add("PATCH", "/testRunResults/status/multiple", {"success": True})
 
     report = client.flows.push_junit(
-        "DEMO", str(report_path), case_filter=CaseFilter(keys=("C1", "C2"))
+        "DEMO",
+        str(report_path),
+        case_filter=CaseFilter(keys=("C1", "C2")),
+        assign_to="U1",
+        release="R1",
     )
 
     assert report["created_run"] is True

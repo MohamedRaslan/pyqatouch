@@ -298,7 +298,14 @@ def test_runs_create_specific_sends_every_case(client: QATouch, fake: FakeQATouc
 
 def test_runs_create_from_modules(client: QATouch, fake: FakeQATouch) -> None:
     fake.add("POST", "/testRun/specific/module/mode", {"testrun_key": "T10"})
-    client.testruns.create_from_modules("DEMO", "Automation run", ["M1", "M2"], mode="automation")
+    client.testruns.create_from_modules(
+        "DEMO",
+        "Automation run",
+        ["M1", "M2"],
+        mode="automation",
+        assign_to="U1",
+        milestone_key="R1",
+    )
 
     request = fake.last("POST")
     assert request.params("moduleKey[]") == ["M1", "M2"]
@@ -312,6 +319,11 @@ def test_runs_create_validates_its_input(client: QATouch) -> None:
         client.testruns.create_from_modules("DEMO", "Run", [], mode="automation")
     with pytest.raises(QATouchValidationError, match="mode"):
         client.testruns.create_from_modules("DEMO", "Run", ["M1"], mode="sometimes")
+    # the instance refuses a run with no assignee or no milestone
+    with pytest.raises(QATouchValidationError, match="assign_to"):
+        client.testruns.create_specific("DEMO", "Run", ["C1"], milestone_key="R1")
+    with pytest.raises(QATouchValidationError, match="milestone_key"):
+        client.testruns.create_specific("DEMO", "Run", ["C1"], assign_to="U1")
 
 
 def test_testruns_add_results_is_a_compatibility_shim(client: QATouch, fake: FakeQATouch) -> None:
