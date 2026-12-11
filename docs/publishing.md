@@ -60,8 +60,11 @@ bump (`patch`, `minor` or `major`) and the word `PUBLISH`. Then:
    means the approval job never becomes available.
 2. **Approve.** The run waits on the `release-approval` environment until one of
    its reviewers approves. Nothing has changed in the repository at this point.
-3. **Publish.** Bump the version in `pyproject.toml` and `_version.py`, commit,
-   tag `v<version>`, push, build, and upload with trusted publishing over OIDC.
+3. **Publish.** Bump the version in `pyproject.toml` and `_version.py`, commit
+   it, tag `v<version>`, and push the tag, then build and upload with trusted
+   publishing over OIDC. Only the tag is pushed: `main` requires a pull request,
+   so the release commit stays with the tag it is tagged on, and the next
+   release reads its starting version from the highest `v` tag.
 
 The tag is pushed with `GITHUB_TOKEN`, so it does not re-trigger
 `publish.yml`, and the same version cannot be uploaded twice.
