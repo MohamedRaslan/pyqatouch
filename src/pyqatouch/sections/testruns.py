@@ -21,12 +21,12 @@ def require_run_targets(assign_to: str | None, milestone_key: str | None) -> Non
     if not assign_to:
         raise QATouchValidationError(
             "assign_to is required: QA Touch rejects a run with no assignee. "
-            "Pass a user key from the project's users, e.g. assign_to='b92R'."
+            "Pass a user key from the project's users, e.g. assign_to='U1'."
         )
     if not milestone_key:
         raise QATouchValidationError(
             "milestone_key is required: QA Touch rejects a run with no milestone. "
-            "Pass a release key from `releases list`, e.g. milestone_key='kXKe'."
+            "Pass a release key from `releases list`, e.g. milestone_key='R1'."
         )
 
 

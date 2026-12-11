@@ -14,6 +14,8 @@ A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
   write.
 - **Typed and tested.** `py.typed`, mypy clean, and a fake QA Touch API so the
   suite never touches the network.
+- **Honest about the edges.** [Limits](limits.md) lists what the QA Touch API
+  will not do, found by running this client against a live instance.
 
 </div>
 
