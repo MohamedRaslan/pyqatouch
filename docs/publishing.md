@@ -20,10 +20,9 @@ Two things, both on his side, both once.
    | workflow | `release.yml` |
    | environment | `pypi` |
 
-   The workflow name matters: trusted publishing binds the OIDC claim to it, so
-   a pending publisher that names `publish.yml` will not authorise `release.yml`
-   and the upload is refused. Add the same publisher on TestPyPI if you want the
-   rehearsal below.
+   The workflow name matters: trusted publishing binds the OIDC claim to the
+   file that does the upload, so a pending publisher naming any other file will
+   not authorise `release.yml` and the upload is refused.
 
 No API token is stored anywhere, and no token appears on a command line.
 
@@ -60,14 +59,21 @@ bump (`patch`, `minor` or `major`) and the word `PUBLISH`. Then:
    means the approval job never becomes available.
 2. **Approve.** The run waits on the `release-approval` environment until one of
    its reviewers approves. Nothing has changed in the repository at this point.
-3. **Publish.** Bump the version in `pyproject.toml` and `_version.py`, commit
-   it, tag `v<version>`, and push the tag, then build and upload with trusted
-   publishing over OIDC. Only the tag is pushed: `main` requires a pull request,
-   so the release commit stays with the tag it is tagged on, and the next
-   release reads its starting version from the highest `v` tag.
+3. **Publish.** Bump the version in `pyproject.toml` and `_version.py`, build,
+   and upload to PyPI with trusted publishing over OIDC. Only then does it tag
+   `v<version>` and push the tag: the order is PyPI, then the tag, then the
+   GitHub Release, so a Release never announces a version nobody can install.
+   Only the tag is pushed, because `main` requires a pull request; the release
+   commit stays with the tag it is tagged on, and the next release reads its
+   starting version from the highest `v` tag.
+4. **Release.** A GitHub Release for `v<version>`: the version as its title, the
+   body is that version's section of `CHANGELOG.md`, the wheel and the sdist are
+   attached, and it is marked latest. Running it again for the same version
+   updates the Release instead of failing, and if the upload to PyPI failed the
+   step never runs.
 
-The tag is pushed with `GITHUB_TOKEN`, so it does not re-trigger
-`publish.yml`, and the same version cannot be uploaded twice.
+The tag is pushed with `GITHUB_TOKEN` and no workflow runs on tags, so the same
+version cannot be uploaded twice.
 
 ## Rehearsing on TestPyPI
 
