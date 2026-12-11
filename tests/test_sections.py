@@ -299,8 +299,12 @@ def test_runs_create_specific_sends_every_case(client: QATouch, fake: FakeQATouc
 def test_runs_create_from_modules(client: QATouch, fake: FakeQATouch) -> None:
     fake.add("POST", "/testRun/specific/module/mode", {"testrun_key": "T10"})
     client.testruns.create_from_modules(
-        "DEMO", "Automation run", ["M1", "M2"], mode="automation",
-        assign_to="U1", milestone_key="R1",
+        "DEMO",
+        "Automation run",
+        ["M1", "M2"],
+        mode="automation",
+        assign_to="U1",
+        milestone_key="R1",
     )
 
     request = fake.last("POST")

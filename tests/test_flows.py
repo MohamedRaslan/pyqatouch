@@ -151,7 +151,11 @@ def test_create_run_from_filter_sends_the_case_keys(client: QATouch, fake: FakeQ
     fake.add("POST", "/testRun/specific", {"data": [{"testrun_key": "RN1"}]})
 
     plan = client.flows.create_run_from_filter(
-        "DEMO", "Nightly", CaseFilter(keys=("C1", "C2")), assign_to="U1", release="R1",
+        "DEMO",
+        "Nightly",
+        CaseFilter(keys=("C1", "C2")),
+        assign_to="U1",
+        release="R1",
         tags="nightly",
     )
 
