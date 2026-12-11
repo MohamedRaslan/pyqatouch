@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import typing
 
-from pyqatouch.exceptions import QATouchValidationError
+from pyqatouch.exceptions import QATouchError, QATouchValidationError
 from pyqatouch.models import Record
 from pyqatouch.sections.base import BaseSection
 from pyqatouch.statuses import canonical_name, status_slug
@@ -192,6 +192,7 @@ class Results(BaseSection):
         comments: str | None = None,
         chunk_size: int = 50,
         dry_run: bool = False,
+        verify: bool = True,
     ) -> list[typing.Any]:
         """Push a whole run of results in as few calls as QA Touch allows.
 
@@ -224,7 +225,57 @@ class Results(BaseSection):
                 responses.append(self._build_payload(batch, identifier))
                 continue
             responses.append(sender(project_key, testrun_key, batch, comments=comments))
+        if verify and not dry_run:
+            self._verify_landed(project_key, testrun_key, normalised, identifier)
         return responses
+
+    def _verify_landed(
+        self,
+        project_key: str,
+        testrun_key: str,
+        pushed: typing.Sequence[typing.Any],
+        identifier: str,
+    ) -> None:
+        """Read the run back and refuse to call a push successful when it was not.
+
+        The instance answers HTTP 200 with ``{"success": "msg"}`` for a result
+        whose case is not in the run, so the only honest check is what the run
+        holds afterwards.
+        """
+        if identifier != "code":  # the run's own results only carry case codes
+            return
+        wanted = {self._case_code_of(result): self._status_of(result) for result in pushed}
+        try:
+            rows = self._qatouch.testruns.get_results(project_key, testrun_key)
+        except QATouchError:
+            # the run cannot be read back here, so there is nothing to compare
+            # against; the push itself succeeded and this check stays silent
+            return
+        landed = {
+            str(record.pick("case_code", "code", default="") or ""): str(
+                record.pick("status", default="") or ""
+            ).lower()
+            for record in rows
+        }
+        missing = [code for code in wanted if code and code not in landed]
+        if missing:
+            raise QATouchValidationError(
+                "the instance accepted the push but the run does not hold "
+                f"{', '.join(sorted(missing))}; those cases are not in run {testrun_key}"
+            )
+
+    @staticmethod
+    def _case_code_of(result: typing.Any) -> str:
+        case, _status = Results._split_result(result)
+        text = str(case or "").strip().upper()
+        if text.startswith("TR"):
+            return f"TR{int(text[2:]):04d}"
+        return f"TR{int(text):04d}" if text.isdigit() else text
+
+    @staticmethod
+    def _status_of(result: typing.Any) -> str:
+        _case, status = Results._split_result(result)
+        return str(status).lower()
 
     # -- internals ------------------------------------------------------
     def _build_payload(

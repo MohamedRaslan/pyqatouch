@@ -323,6 +323,41 @@ All 48 documented endpoints are implemented, tested and exposed on the CLI;
 [docs/api-coverage.md](docs/api-coverage.md) has the row-by-row table, plus the
 handful of endpoints QA Touch answers but does not document.
 
+## Limits
+
+Everything below was found by running this client against a live QA Touch
+instance, not by reading the docs. They are gaps in the API or in this client,
+listed so nobody discovers them by surprise.
+
+- **Test plans are read only.** The client lists and counts them
+  (`getAllTestPlan`, `countTestPlan`). There is no way to create one:
+  `POST testPlan` answers 404, and so does `POST testPlan/fromRun`, so a plan
+  cannot be created, linked to cases, linked to runs, or built from a run.
+- **Test suites are unreachable.** A case carries a `TestSuites: []` field, so
+  suites exist in the UI, but no API route was found that reads or writes them.
+- **No case-to-release link.** Cases cannot be attached to a release through
+  the API (`testCase/linkMilestone` answers 404). A run carries a milestone at
+  creation, which is the only release link there is.
+- **No case edit.** A case can be created and read, not changed:
+  `testCase/edit` and `testCase/update` both answer 404.
+- **No adding a case to an existing run.** A run's cases are fixed when it is
+  created; `testRun/add/cases` answers 404.
+- **Create responses are inconsistent.** Creates answer
+  `{"success": true, "data": ...}` with camelCase keys (`moduleKey`,
+  `milestone_id`, `defect_id`), while lists and reads answer snake_case.
+  `testcases.create` returns no case key at all, so the case has to be found by
+  title afterwards. Run creation unwraps the envelope; the others return it as
+  the instance sends it.
+- **A bad key is not always an error.** An unknown run answers HTTP 200 with
+  `{"msg": "No Test Run found"}` and an unknown project answers HTTP 400
+  `{"msg": "Project ID is required"}`. The client raises on both now, but the
+  instance's own status codes say otherwise, so anything talking to QA Touch
+  directly should not trust a 200.
+- **`modules.count` fails** on the instance used here: the count route the
+  client calls is not there.
+- **`attachments.list_for_run` and `results_for_release` can answer empty**
+  even when an upload or a release link exists.
+
 ## Development
 
 ```shell

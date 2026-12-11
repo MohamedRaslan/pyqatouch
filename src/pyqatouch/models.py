@@ -85,6 +85,11 @@ class Record(dict):
         return self.pick(*KEY_CANDIDATES)
 
     @property
+    def case_code(self) -> typing.Any:
+        """The case code, which run results call ``code``."""
+        return self.pick("case_code", "code", "TR", "tr")
+
+    @property
     def name(self) -> typing.Any:
         return self.pick("name", "title", "case_title", "testrun", "module_name", "milestone")
 

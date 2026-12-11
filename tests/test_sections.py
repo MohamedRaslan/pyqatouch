@@ -415,3 +415,13 @@ def test_reports_endpoints(client: QATouch, fake: FakeQATouch) -> None:
 def test_workspaces(client: QATouch, fake: FakeQATouch) -> None:
     fake.add("GET", "/getAllWorkspace", [{"workspace_key": "W1", "name": "QA"}])
     assert client.workspaces.get_list()[0].name == "QA"
+
+
+def test_an_unknown_run_raises_instead_of_reading_as_empty(
+    client: QATouch, fake: FakeQATouch
+) -> None:
+    """A bad run key comes back as HTTP 200 with a message and no run."""
+    fake.add("GET", "/getTestRundetails/DEMO/nope99", {"msg": "No Test Run found"})
+
+    with pytest.raises(QATouchNotFoundError, match="nope99"):
+        client.testruns.get_detail("DEMO", "nope99")

@@ -164,3 +164,14 @@ def test_describe_explains_a_result_set(client: QATouch) -> None:
         {"case": "TR0028", "status": "passed", "status_id": 1},
         {"case": "TR0029", "status": "failed", "status_id": 5},
     ]
+
+
+def test_push_results_refuses_to_report_a_push_that_did_not_land(
+    client: QATouch, fake: FakeQATouch
+) -> None:
+    """The instance answers 200 for a case that is not in the run."""
+    fake.add("PATCH", "/testRunResults/status/multiple", {"success": "msg"})
+    fake.add("GET", "/testRunResults/DEMO/T1", [{"case_code": "TR0028", "status": "Passed"}])
+
+    with pytest.raises(QATouchValidationError, match="TR0029"):
+        client.results.push_results("DEMO", "T1", [("TR0028", "passed"), ("TR0029", "passed")])
