@@ -67,11 +67,6 @@ pyqatouch flows push-junit reports/junit.xml \
 [Flows](flows.md) explains the filter language, the two run-creation
 endpoints, and what a dry run shows you.
 
-!!! example "Demo slot: first run"
-    Planned capture: `docs/assets/demos/quickstart-cli.gif`, a terminal session
-    that runs `pyqatouch doctor` and `pyqatouch projects list` against the local
-    fake API. Narration script: [Demos](demos.md#quickstart-cli).
-
 ## Where to go next
 
 | page | what is in it |

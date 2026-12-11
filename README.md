@@ -110,8 +110,8 @@ uv sync
 uv run pyqatouch demo
 ```
 
-Nothing leaves your machine. An 80-second recording of this run is
-[in the repository](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pyqatouch-demo.mp4).
+Nothing leaves your machine. That tour and the fake behind it are for trying
+the package out; neither is part of what `pip install pyqatouch` gives you.
 Want the fake to stay up so you can poke at it? `uv run pyqatouch demo --serve`
 prints the three variables to export. Prefer Docker? See
 [Local fake and Docker Compose](#local-fake-and-docker-compose).
@@ -322,11 +322,6 @@ test with the QA Touch case it covers, creates the run for you, pushes the
 results and can fail the session when the run is not green. It speaks to QA
 Touch through this library, so it inherits the pagination, the retries and the
 rate limiter instead of keeping its own copy of the API.
-
-A 41-second recording of the whole loop, with the fake standing in for QA Touch:
-[pytest-plugin-demo.mp4](docs/assets/demos/pytest-plugin-demo.mp4), poster
-[pytest-plugin-demo-poster.png](docs/assets/demos/pytest-plugin-demo-poster.png).
-Nothing real is on screen: every request in it goes to `127.0.0.1`.
 
 Run the example in this repository, with no account:
 

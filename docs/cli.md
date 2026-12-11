@@ -235,7 +235,3 @@ pyqatouch flows report --project Payments --run vw8Ml
 pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
 ```
 
-!!! example "Demo slot: CLI tour"
-    Planned capture: `docs/assets/demos/cli-tour.mp4`, a two-minute narrated
-    tour of `doctor`, `cases filter`, `flows create-run --dry-run` and
-    `flows report`. Narration script: [Demos](demos.md#cli-tour).

@@ -85,8 +85,8 @@ real CLI against it:
 uv run python scripts/demo_offline.py
 ```
 
-A recording of the CLI against the fake, and of the pytest plugin pushing into a
-run, is on the [Demos](demos.md) page.
+The repository carries a try-it-out branch with recorded demos of these
+commands and the local fake behind them. None of that is in the package.
 
 ## Next
 
