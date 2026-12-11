@@ -124,8 +124,8 @@ green gate, JUnit in and out, and the async client. Script:
 
 1. `uv build` — "The wheel comes from uv, and the plugin installs from that
    wheel, not from the source tree."
-2. `cat examples/pytest-plugin/pytest.ini` — the four `qatouch-*` keys the
-   plugin needs, pointing at the fake.
+2. `cat examples/pytest-plugin/pytest.ini` — every `qatouch-*` key the plugin
+   needs, assignee and milestone included, pointing at the fake.
 3. `python -m pyqatouch.fake` and `pytest examples/pytest-plugin` — four marked
    tests, a run created from the filter, four results pushed, `75.0%`.
 4. `pyqatouch runs results` — the failing case named, the other three passed.
