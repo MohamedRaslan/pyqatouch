@@ -1,6 +1,6 @@
 # cli-tour.mp4
 
-Duration: about 43 seconds. Voice: calm, unhurried, one thought per beat.
+Duration: 50 seconds exactly, six beats of 6, 8, 8, 10, 8 and 10. Voice: calm, unhurried, one thought per beat.
 Nothing on screen is a mock: every line is real output from a local fake QA
 Touch at 127.0.0.1, so no customer data appears.
 
