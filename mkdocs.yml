@@ -49,7 +49,6 @@ nav:
   - Appendix:
       - API coverage: api-coverage.md
       - Local fake and Docker: local-fake.md
-      - Publishing: publishing.md
       - Architecture: architecture.md
       - Contributing: contributing.md
 

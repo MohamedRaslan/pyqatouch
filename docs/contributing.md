@@ -57,9 +57,22 @@ QATOUCH_DOMAIN=acme QATOUCH_API_TOKEN=... uv run pytest -m live integration
 [Architecture](architecture.md) walks through the request path and the section
 helpers.
 
-## Commits
+## What the commit message decides
 
-The changelog is generated from commit messages by
-[git-changelog](https://pawamoy.github.io/git-changelog/), so keep them in the
-Conventional Commits shape: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`,
-`ci:`, `chore:`.
+Nobody edits the version by hand. The release process reads the commits since
+the last tag and applies the rule everybody already knows:
+
+| the commit says | the bump |
+| --- | --- |
+| `fix:`, `perf:`, `refactor:`, `docs:`, `chore:`, `ci:`, `test:`, anything else | patch |
+| `feat: ...` | minor |
+| `feat!: ...`, `fix!: ...`, or a `BREAKING CHANGE:` footer | major |
+
+The highest one wins across every commit since the last tag. Two limits keep it
+honest: a commit that is not written in the conventional form counts as a patch,
+never as a minor or a major, because the history has not said it is bigger; and
+a breaking change is only ever a major when the commit says so with a `!` or a
+`BREAKING CHANGE:` footer, never because the change looked big. With no commits
+since the last tag there is nothing to release, and the gate stops rather than
+shipping the same version again.
+

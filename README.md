@@ -275,7 +275,6 @@ Material:
 | [CI and JUnit](docs/ci.md) | GitHub Actions, GitLab CI, pytest |
 | [Rate limits](docs/rate-limits.md) | the bucket, the cool-down, tuning |
 | [API coverage](docs/api-coverage.md) | the endpoint-by-endpoint audit |
-| [Publishing](docs/publishing.md) | how a release is cut |
 
 ```shell
 uv sync
@@ -352,14 +351,13 @@ documentation, and the Pages and PyPI workflows.
 
 Next, in the order that makes sense:
 
-1. **First public release**: tag it and publish it.
-2. **Attachments beyond results and defects**: the API takes files on those two
+1. **Attachments beyond results and defects**: the API takes files on those two
    endpoints only, so anything more has to start on the QA Touch side.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The release workflow reads the commit
-messages to work out the next version, so they are load-bearing: `feat:` is a
+See [CONTRIBUTING.md](CONTRIBUTING.md). The commit message decides the next
+version, so it is load-bearing: `feat:` is a
 minor, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major.
 
 ## License
