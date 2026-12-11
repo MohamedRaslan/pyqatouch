@@ -50,6 +50,7 @@ nav:
   - CI and JUnit: ci.md
   - Rate limits and retries: rate-limits.md
   - API coverage: api-coverage.md
+  - Limits: limits.md
   - Demos: demos.md
   - Publishing: publishing.md
   - Architecture: architecture.md

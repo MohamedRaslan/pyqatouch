@@ -20,6 +20,10 @@ limiter that listens to `429`, a JUnit bridge that works in both directions,
 filters that select the cases a run should contain, an awaitable client for
 async programs, and a CLI with the same reach as the library.
 
+A few things the QA Touch API does not expose cannot be done from here either.
+[Limits](docs/limits.md) lists every one of them, found by running this client
+against a live instance.
+
 ## Install
 
 ```shell
@@ -379,7 +383,8 @@ handful of endpoints QA Touch answers but does not document.
 
 Everything below was found by running this client against a live QA Touch
 instance, not by reading the docs. They are gaps in the API or in this client,
-listed so nobody discovers them by surprise.
+listed so nobody discovers them by surprise. The same list, with what each one
+means in practice, is on the docs site at [Limits](docs/limits.md).
 
 - **Test plans are read only.** The client lists and counts them
   (`getAllTestPlan`, `countTestPlan`). There is no way to create one:

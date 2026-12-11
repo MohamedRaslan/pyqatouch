@@ -85,9 +85,8 @@ real CLI against it:
 uv run python scripts/demo_offline.py
 ```
 
-!!! example "Demo slot: offline demo"
-    Planned capture: `docs/assets/demos/offline-demo.gif`. Narration script:
-    [Demos](demos.md#offline-demo).
+A recording of the CLI against the fake, and of the pytest plugin pushing into a
+run, is on the [Demos](demos.md) page.
 
 ## Next
 
