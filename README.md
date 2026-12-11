@@ -10,7 +10,7 @@ A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://github.com/MohamedRaslan/pyqatouch/blob/main/pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/MohamedRaslan/pyqatouch/blob/main/LICENSE)
 
-[![Also for pytest: pytest-qatouch](https://img.shields.io/badge/also%20for%20pytest-pytest--qatouch-2ea44f?logo=pytest&logoColor=white)](https://github.com/MohamedRaslan/pytest-qatouch)
+[![Using pytest? Push results from your test run with pytest-qatouch](https://raw.githubusercontent.com/MohamedRaslan/pyqatouch/main/docs/assets/uses-pytest-qatouch.png)](https://github.com/MohamedRaslan/pytest-qatouch) · [the plugin's docs](https://mohamedraslan.github.io/pytest-qatouch/)
 
 ## Install
 

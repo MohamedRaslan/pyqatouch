@@ -3,6 +3,8 @@
 A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
 `pyqatouch` CLI built on the same client.
 
+[![Using pytest? Push results from your test run with pytest-qatouch](assets/uses-pytest-qatouch.png)](https://mohamedraslan.github.io/pytest-qatouch/)
+
 Running pytest? [pytest-qatouch](https://mohamedraslan.github.io/pytest-qatouch/)
 sends a pytest session's results into these test runs, and creates the run itself.
 
