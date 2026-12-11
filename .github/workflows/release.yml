@@ -153,7 +153,13 @@ jobs:
           path.write_text(re.sub(r'__version__ = "[^"]+"', f'__version__ = "{version}"', text))
           PY
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Commit and tag
+      - name: Build the artifacts to publish
+        run: uv build
+      # PyPI first, then the tag, then the Release: a GitHub Release must never
+      # announce a version nobody can install.
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Tag the version
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -164,7 +170,27 @@ jobs:
           # commit stays with the tag. No workflow runs on tags, so nothing else
           # fires from it.
           git push origin "v${{ steps.bump.outputs.version }}"
-      - name: Build the artifacts to publish
-        run: uv build
-      - name: Publish with trusted publishing
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          python - "$VERSION" > /tmp/release-notes.md <<'PY'
+          import pathlib, re, sys
+
+          version = sys.argv[1]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = re.search(rf"^##\s*\[?{re.escape(version)}\]?.*$", text, re.M)
+          if not heading:
+              print(f"pyqatouch {version}. See CHANGELOG.md for what changed.")
+              raise SystemExit(0)
+          rest = text[heading.end():]
+          end = re.search(r"^##\s", rest, re.M)
+          print(rest[: end.start() if end else len(rest)].strip())
+          PY
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "$VERSION" --notes-file /tmp/release-notes.md --latest
+          fi
+          gh release edit "$tag" --title "$VERSION" --notes-file /tmp/release-notes.md --latest
+          gh release upload "$tag" dist/* --clobber
