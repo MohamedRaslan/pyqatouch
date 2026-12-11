@@ -54,6 +54,8 @@ jobs:
         run: uv build
       - name: Check the metadata
         run: uvx twine check dist/*
+      - name: Refuse to ship the fake, the demo or the integration tests
+        run: ./scripts/check_artifacts.py dist/*.whl dist/*.tar.gz
       - name: Work out the next version from the commits
         id: next
         run: |

@@ -235,7 +235,7 @@ pyqatouch flows report --project Payments --run vw8Ml
 pyqatouch export --project Payments --run vw8Ml --out reports/vw8Ml-junit.xml
 ```
 
-!!! example "Demo slot: CLI tour"
-    Planned capture: `docs/assets/demos/cli-tour.mp4`, a two-minute narrated
-    tour of `doctor`, `cases filter`, `flows create-run --dry-run` and
-    `flows report`. Narration script: [Demos](demos.md#cli-tour).
+!!! tip "A tour, if you want one before touching a real instance"
+    The repository carries a try-it-out branch with a local fake QA Touch and a
+    recorded tour of `doctor`, `cases filter`, `flows create-run` and
+    `flows report`. None of it is part of the package you install.
