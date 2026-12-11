@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00.000 --> 00:08.030
+One command tells you whether your QA Touch credentials work before a single test runs.
+
+00:08.080 --> 00:22.390
+It shows the domain, confirms the key is set, and makes one real request. If the answer is not OK, nothing else you run will work, and you find out here.
+
+00:22.440 --> 00:33.350
+Next, the question a nightly run always starts with: which cases go in it. A filter, not a hand-picked list.
+
+00:33.400 --> 00:45.790
+One command turns that filter into a real run, with an assignee and a milestone, because QA Touch will not accept a run without them.
+
+00:45.840 --> 00:53.950
+And the same client reads it back, so you never have to open the browser to know what happened.
+
+00:54.000 --> 01:07.700
+From here it is ordinary pytest. The plugin reads the run from pytest.ini, pushes one result per marked test, and prints the pass rate when the session ends.
