@@ -39,19 +39,19 @@ nav:
   - Home: index.md
   - Quick start: quickstart.md
   - Configuration: configuration.md
-  - The client: python-api.md
   - The CLI: cli.md
+  - The Python client: python-api.md
   - Flows: flows.md
   - Async: async.md
   - CI and JUnit: ci.md
   - Rate limits and retries: rate-limits.md
-  - API coverage: api-coverage.md
   - Limits: limits.md
-  - Publishing: publishing.md
-  - Architecture: architecture.md
-  - Contributing: contributing.md
-  - For our own testing:
+  - Appendix:
+      - API coverage: api-coverage.md
       - Local fake and Docker: local-fake.md
+      - Publishing: publishing.md
+      - Architecture: architecture.md
+      - Contributing: contributing.md
 
 markdown_extensions:
   - admonition
