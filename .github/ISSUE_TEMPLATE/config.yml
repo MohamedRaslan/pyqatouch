@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://mohamedraslan.github.io/pyqatouch/
+    about: Quick start, configuration, the CLI, the Python client, flows and the API limits.
+  - name: What the API cannot do
+    url: https://mohamedraslan.github.io/pyqatouch/limits/
+    about: Test plans are read-only, suites are unreachable, a case cannot be edited. Check here before opening an issue about a missing call.
+  - name: Security problem
+    url: https://github.com/MohamedRaslan/pyqatouch/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue for it.

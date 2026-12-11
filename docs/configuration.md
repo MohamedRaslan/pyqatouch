@@ -102,4 +102,4 @@ flags of `python -m pyqatouch.fake` override these.
 ## The pytest plugin
 
 The plugin is a separate package, [pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch).
-Its options are in [pytest plugin](pytest-plugin.md).
+Its options are documented in the plugin's own repository: [pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch#readme).

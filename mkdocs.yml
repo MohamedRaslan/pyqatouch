@@ -6,8 +6,6 @@ repo_name: MohamedRaslan/pyqatouch
 edit_uri: edit/main/docs/
 docs_dir: docs
 strict: true
-exclude_docs: |
-  assets/demos/README.md
 
 theme:
   name: material
@@ -39,21 +37,21 @@ theme:
 
 nav:
   - Home: index.md
-  - Quickstart: quickstart.md
+  - Quick start: quickstart.md
   - Configuration: configuration.md
-  - Local fake and Docker: local-fake.md
-  - pytest plugin: pytest-plugin.md
-  - Python API: python-api.md
-  - Async: async.md
+  - The CLI: cli.md
+  - The Python client: python-api.md
   - Flows: flows.md
-  - CLI: cli.md
+  - Async: async.md
   - CI and JUnit: ci.md
   - Rate limits and retries: rate-limits.md
-  - API coverage: api-coverage.md
-  - Demos: demos.md
-  - Publishing: publishing.md
-  - Architecture: architecture.md
-  - Contributing: contributing.md
+  - Limits: limits.md
+  - Appendix:
+      - API coverage: api-coverage.md
+      - Local fake and Docker: local-fake.md
+      - Publishing: publishing.md
+      - Architecture: architecture.md
+      - Contributing: contributing.md
 
 markdown_extensions:
   - admonition

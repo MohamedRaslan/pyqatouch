@@ -1,0 +1,33 @@
+name: Feature request
+description: An endpoint, a flag or a workflow that pyqatouch does not cover yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The job, not the implementation. What you run today and where it stops.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like it to look like
+      description: A command line, a call, or a sketch of the shape you want.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead now
+      description: A workaround, another tool, or the raw API by hand.
+  - type: input
+    id: endpoint
+    attributes:
+      label: The QA Touch endpoint, if this is about one
+      description: The path from the API reference. `docs/limits.md` lists the ones that do not exist; check there first.
+      placeholder: /getAllTestCases
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Would you send the pull request?
+      options:
+        - label: I can open a pull request for this

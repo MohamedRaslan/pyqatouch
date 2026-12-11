@@ -12,8 +12,10 @@ A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, plus a
 - **Safe by default.** Pagination that follows the API, retries with backoff, a
   client-side rate limiter that listens to `429`, and a `--dry-run` on every
   write.
-- **Typed and tested.** `py.typed`, mypy clean, and a fake QA Touch API so the
-  suite never touches the network.
+- **Typed and tested.** `py.typed`, mypy clean, and a suite that runs against a
+  local stand-in instead of the network, so it is fast and hermetic.
+- **Honest about the edges.** [Limits](limits.md) lists what the QA Touch API
+  will not do, found by running this client against a live instance.
 
 </div>
 
@@ -64,11 +66,6 @@ pyqatouch flows push-junit reports/junit.xml \
 
 [Flows](flows.md) explains the filter language, the two run-creation
 endpoints, and what a dry run shows you.
-
-!!! example "Demo slot: first run"
-    Planned capture: `docs/assets/demos/quickstart-cli.gif`, a terminal session
-    that runs `pyqatouch doctor` and `pyqatouch projects list` against the local
-    fake API. Narration script: [Demos](demos.md#quickstart-cli).
 
 ## Where to go next
 

@@ -122,7 +122,3 @@ report = qatouch.flows.report_run("Payments", "vw8Ml")
 `pyqatouch flows report` prints the same thing and exits `1` when the run is not
 fully green, so a pipeline can gate on it.
 
-!!! example "Demo slot: filtered run"
-    Planned capture: `docs/assets/demos/filtered-run.gif`, `pyqatouch cases
-    filter` then `pyqatouch flows create-run --dry-run` and the real run.
-    Narration script: [Demos](demos.md#filtered-run).

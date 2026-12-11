@@ -76,19 +76,6 @@ pyqatouch results update-many --project DEMO --run vw8Ml \
 
 When the plan looks right, drop `--dry-run`.
 
-## See it without credentials
-
-`scripts/demo_offline.py` starts a local fake of the QA Touch API and runs the
-real CLI against it:
-
-```shell
-uv run python scripts/demo_offline.py
-```
-
-!!! example "Demo slot: offline demo"
-    Planned capture: `docs/assets/demos/offline-demo.gif`. Narration script:
-    [Demos](demos.md#offline-demo).
-
 ## Next
 
 - [Flows](flows.md) for the multi-step operations.

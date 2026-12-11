@@ -23,33 +23,29 @@ jobs:
           uv run pyqatouch flows push-junit reports/junit.xml \
             --project "$QATOUCH_PROJECT" \
             --run-name "CI ${GITHUB_REF_NAME} ${GITHUB_RUN_NUMBER}" \
-            --filter mode=automation
+            --filter mode=automation \
+            --assign-to "$QATOUCH_ASSIGN_TO" \
+            --release "$QATOUCH_MILESTONE"
         env:
           QATOUCH_DOMAIN: ${{ secrets.QATOUCH_DOMAIN }}
           QATOUCH_API_TOKEN: ${{ secrets.QATOUCH_API_TOKEN }}
           QATOUCH_PROJECT: ${{ vars.QATOUCH_PROJECT }}
+          QATOUCH_ASSIGN_TO: ${{ vars.QATOUCH_ASSIGN_TO }}
+          QATOUCH_MILESTONE: ${{ vars.QATOUCH_MILESTONE }}
 ```
+
+`--assign-to` and `--release` are not decoration: a run created without an
+assignee or a milestone is rejected by QA Touch with HTTP 400. If you would
+rather report into a run someone else created, pass `--run-key` instead and
+neither is needed.
 
 `if: always()` matters: a failing suite is exactly the report you want to push.
 `flows report` exits `1` on a red run, so a second step can gate on the pass
 rate.
 
-Or one line, with the reusable action from
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch):
+Or one `uses:` line with the reusable action in
+[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch).
 
-```yaml
-      - uses: MohamedRaslan/pytest-qatouch@v1
-        with:
-          domain: ${{ secrets.QATOUCH_DOMAIN }}
-          api-token: ${{ secrets.QATOUCH_API_TOKEN }}
-          project-key: ${{ vars.QATOUCH_PROJECT }}
-          run-name: "CI ${{ github.ref_name }} #${{ github.run_number }}"
-          filter: mode=automation
-```
-
-It installs the plugin, runs pytest with the right options, creates the run
-and pushes the results. Outputs `run-key` and `pass-rate` are there for a
-later step.
 
 ## GitLab CI
 

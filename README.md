@@ -5,18 +5,44 @@
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, and a
-`pyqatouch` CLI built on the same client.
+[![Also for pytest: pytest-qatouch](https://img.shields.io/badge/also%20for%20pytest-pytest--qatouch-2ea44f?logo=pytest&logoColor=white)](https://github.com/MohamedRaslan/pytest-qatouch)
+
+A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
+
+## Install
+
+```shell
+pip install pyqatouch
+```
+
+Python 3.11 or newer. Two dependencies, `httpx` and `rich`.
+
+## Quick start
+
+Two variables, both from your QA Touch profile:
+
+```shell
+export QATOUCH_DOMAIN=acme          # acme.qatouch.com -> acme
+export QATOUCH_API_TOKEN=...        # User menu -> Edit profile -> Generate API Key
+```
+
+Then one command, to prove the credentials work and print something real:
+
+```shell
+pyqatouch doctor
+pyqatouch projects list
+```
+
+That is the whole setup. Every command in the CLI takes the same two variables,
+and `pyqatouch config init` writes them to a file instead if you would rather not
+export them. If `doctor` fails, it says which half is wrong: the domain, the
+token, or the network.
+
+## What you get
 
 All 48 endpoints in the public QA Touch API reference are covered: projects,
 test cases, modules, releases, test plans, test runs, run results, defects,
-requirements, workspaces. On top of the endpoints you get the things a test
-suite actually needs: automatic pagination, retries with backoff, a rate
-limiter that listens to `429`, a JUnit bridge that works in both directions,
-filters that select the cases a run should contain, an awaitable client for
-async programs, and a CLI with the same reach as the library.
-
-## Why this one
+requirements, workspaces.
 
 - **Flows, not just endpoints.** "Create a run from the automation cases in
   these modules, push last night's JUnit report into it, tell me the pass rate"
@@ -33,59 +59,10 @@ async programs, and a CLI with the same reach as the library.
 - **Async where you need it.** `AsyncQATouch` makes every section awaitable,
   with the same retries, rate limiter and pagination, so a CI job can push
   results without blocking its event loop.
-- **Tested without a network.** The suite runs against a local fake of the QA
-  Touch API, so it is fast and hermetic.
 
-## Try it in two commands
-
-No QA Touch account needed. This starts a local fake QA Touch with demo data and
-walks through the CLI, the filters, a red and a green run, a JUnit push and
-export, and the async client. Both commands need [uv](https://docs.astral.sh/uv/);
-without it, install pyqatouch from the repository instead (see [Install](#install)).
-
-```shell
-uv sync
-uv run pyqatouch demo
-```
-
-Nothing leaves your machine. An 80-second recording of this run is
-[in the repository](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/pyqatouch-demo.mp4).
-Want the fake to stay up so you can poke at it? `uv run pyqatouch demo --serve`
-prints the three variables to export. Prefer Docker? See
-[Local fake and Docker Compose](#local-fake-and-docker-compose).
-
-## Install
-
-```shell
-uv add pyqatouch
-# or
-pip install pyqatouch
-```
-
-Python 3.11+. Runtime dependencies: `httpx`, `rich`.
-
-> Not on PyPI yet. Until the first release, install from the repository:
-> `uv add "pyqatouch @ git+https://github.com/MohamedRaslan/pyqatouch"`.
-
-## Quickstart
-
-```python
-from pyqatouch import QATouch
-
-with QATouch(domain="acme", api_token="...") as qatouch:
-    for project in qatouch.projects.get_list():
-        print(project.key, project.name)
-```
-
-Credentials come from `QATOUCH_DOMAIN` and `QATOUCH_API_TOKEN` when you do not
-pass them, then from a `.env` file, then from a profile in
-`~/.config/pyqatouch/config.json`.
-
-```shell
-pyqatouch config init        # prompts for the token, writes an owner-only file
-pyqatouch doctor             # one round trip: domain, token, latency, rate limit
-pyqatouch projects list
-```
+A few things the QA Touch API does not expose cannot be done from here either.
+[Limits](docs/limits.md) lists every one of them, found by running this client
+against a live instance.
 
 ## Create a run from a filter
 
@@ -120,7 +97,7 @@ The same thing from a shell:
 pyqatouch cases filter --project Payments --filter "mode=automation tag=smoke"
 pyqatouch flows create-run --project Payments --name "Nightly" \
     --filter "mode=automation tag=smoke" \
-    --assign-to b92R --release kXKe --dry-run
+    --assign-to U1 --release R1 --dry-run
 ```
 
 ## Push a CI report
@@ -224,6 +201,19 @@ happened.
 qatouch = QATouch(rate_limit=120, max_retries=3, timeout=30.0)
 ```
 
+## Use it from Python
+
+```python
+from pyqatouch import QATouch
+
+with QATouch(domain="acme", api_token="...") as qatouch:
+    for project in qatouch.projects.get_list():
+        print(project.key, project.name)
+```
+
+The same credentials the CLI uses, in the same order: the arguments, the
+environment, a `.env` file, then a profile in `~/.config/pyqatouch/config.json`.
+
 ## Local fake and Docker Compose
 
 `pyqatouch.fake` is a stateful stand-in for the QA Touch API: all documented
@@ -254,36 +244,20 @@ See [docs/local-fake.md](docs/local-fake.md) for the demo data, the
 `PYQATOUCH_FAKE_*` settings, resetting, and using `FakeServer` in tests. Nothing
 is deployed or published by any of this.
 
-## The pytest plugin
+### The guided tour
 
-[pytest-qatouch](https://github.com/MohamedRaslan/pytest-qatouch) marks each
-test with the QA Touch case it covers, creates the run for you, pushes the
-results and can fail the session when the run is not green. It speaks to QA
-Touch through this library, so it inherits the pagination, the retries and the
-rate limiter instead of keeping its own copy of the API.
-
-A 41-second recording of the whole loop, with the fake standing in for QA Touch:
-[pytest-plugin-demo.mp4](docs/assets/demos/pytest-plugin-demo.mp4), poster
-[pytest-plugin-demo-poster.png](docs/assets/demos/pytest-plugin-demo-poster.png).
-Nothing real is on screen: every request in it goes to `127.0.0.1`.
-
-Run the example in this repository, with no account:
+No QA Touch account and no Docker needed. This starts the fake in the same
+process and walks through the CLI, the filters, a red and a green run, a JUnit
+push and export, and the async client:
 
 ```shell
 uv sync
-uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
-python -m pyqatouch.fake --port 8931 &
-export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
-pytest examples/pytest-plugin
+uv run pyqatouch demo
+uv run pyqatouch demo --serve       # keep the fake up afterwards, printing the variables to export
 ```
 
-The four tests in `examples/pytest-plugin` are marked `@TR(1)`, `@TR(2)`,
-`@TR(11)` and `@TR(18)`, which are cases in the fake's Payments project, and one
-of them fails on purpose. The plugin reads `examples/pytest-plugin/pytest.ini`,
-creates a run from `qatouch-filter`, pushes four results and prints `75.0%` with
-the failing case named. Fix the assertion and run it again for a green run; add
-`--qatouch-fail-on-red` to make the session fail whenever the run is not green.
-[docs/pytest-plugin.md](docs/pytest-plugin.md) has every option and its default.
+Nothing leaves your machine. The tour and the fake are for working from a
+checkout: neither is in what `pip install pyqatouch` gives you.
 
 ## Documentation
 
@@ -295,14 +269,12 @@ Material:
 | [Quickstart](docs/quickstart.md) | install, credentials, first call |
 | [Configuration](docs/configuration.md) | every variable, flag and file, with defaults |
 | [Local fake and Docker](docs/local-fake.md) | the fake QA Touch, the demo data, Compose |
-| [pytest plugin](docs/pytest-plugin.md) | the plugin options, and a run against the fake |
 | [Python API](docs/python-api.md) | the client, every section, pagination, errors |
 | [Flows](docs/flows.md) | `CaseFilter`, filtered runs, JUnit sync, run reports |
 | [CLI](docs/cli.md) | every command with its flags |
 | [CI and JUnit](docs/ci.md) | GitHub Actions, GitLab CI, pytest |
 | [Rate limits](docs/rate-limits.md) | the bucket, the cool-down, tuning |
 | [API coverage](docs/api-coverage.md) | the endpoint-by-endpoint audit |
-| [Demos](docs/demos.md) | the demo catalogue and the recording scripts |
 | [Publishing](docs/publishing.md) | how a release is cut |
 
 ```shell
@@ -323,7 +295,8 @@ handful of endpoints QA Touch answers but does not document.
 
 Everything below was found by running this client against a live QA Touch
 instance, not by reading the docs. They are gaps in the API or in this client,
-listed so nobody discovers them by surprise.
+listed so nobody discovers them by surprise. The same list, with what each one
+means in practice, is on the docs site at [Limits](docs/limits.md).
 
 - **Test plans are read only.** The client lists and counts them
   (`getAllTestPlan`, `countTestPlan`). There is no way to create one:
@@ -369,29 +342,25 @@ The suite never touches the network: `tests/fake_server.py` runs a local stand-i
 for the QA Touch API. Tests marked `live` only run when `QATOUCH_DOMAIN` and
 `QATOUCH_API_TOKEN` are set.
 
-Want to see it without credentials? `uv run pyqatouch demo`. The older
-`scripts/demo_offline.py` does the same against the recording fake the tests use.
+To try it without credentials, see [Local fake and Docker Compose](#local-fake-and-docker-compose).
 
 ## Status and roadmap
 
-Shipped in this branch: full endpoint coverage, `flows`, the adaptive rate
-limiter, the filter language, the CLI to parity, the async client, attachments,
-JUnit export, this documentation, and the Pages and PyPI workflows.
+Shipped: full endpoint coverage, `flows`, the adaptive rate limiter, the filter
+language, the CLI to parity, the async client, attachments, JUnit export, this
+documentation, and the Pages and PyPI workflows.
 
 Next, in the order that makes sense:
 
-1. **Release 0.2.0**: tag it, publish to TestPyPI, then PyPI.
-2. **`pytest-qatouch` 1.0**: the plugin now creates the run itself and ships a
-   reusable GitHub Action, so a pipeline is one `uses:` line.
-3. **Recorded demos**: the slots and the English scripts are ready in
-   [docs/demos.md](docs/demos.md).
-4. **Attachments beyond results and defects**: the API takes files on those two
+1. **First public release**: tag it and publish it.
+2. **Attachments beyond results and defects**: the API takes files on those two
    endpoints only, so anything more has to start on the QA Touch side.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The changelog is generated from the
-commit messages, so keep them in the Conventional Commits shape.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The release workflow reads the commit
+messages to work out the next version, so they are load-bearing: `feat:` is a
+minor, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major.
 
 ## License
 

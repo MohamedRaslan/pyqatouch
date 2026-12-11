@@ -1,12 +1,14 @@
 # API coverage
 
-The table below is the audit: every endpoint in the public QA Touch API
-reference at [doc.qatouch.com](https://doc.qatouch.com/), the client method that
-calls it, and the CLI command that exposes it. There are 48 documented
-endpoints, listed in 49 rows below because `getTestCasesDetail` is documented
-twice, once addressed by case key and once by case id. All 48 are covered, and
-each one has a test against the fake API in `tests/test_sections.py` or
+Reference: every endpoint in the public QA Touch API reference at
+[doc.qatouch.com](https://doc.qatouch.com/), the client method that calls it,
+and the CLI command that exposes it. 48 endpoints, in 49 rows, because
+`getTestCasesDetail` appears twice in the reference, once addressed by case key
+and once by case id. Each row has a test in `tests/test_sections.py` or
 `tests/test_flows.py`.
+
+Where the API will not do something, [Limits](limits.md) says so rather than
+this table implying it works.
 
 ## Projects
 
