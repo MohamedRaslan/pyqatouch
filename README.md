@@ -1,13 +1,9 @@
 # pyqatouch
 
-[![code-test](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml)
-[![docs](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/docs.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/docs.yml)
-[![PyPI](https://img.shields.io/pypi/v/pyqatouch?color=blue&label=pypi&logo=pypi&logoColor=white)](https://pypi.org/project/pyqatouch/)
-[![Python versions](https://img.shields.io/pypi/pyversions/pyqatouch?logo=python&logoColor=white)](https://pypi.org/project/pyqatouch/)
+[![Tests and lint](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml)
+[![Docs site](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/docs.yml/badge.svg)](https://mohamedraslan.github.io/pyqatouch/)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Typed](https://img.shields.io/badge/typing-py.typed-blue)](src/pyqatouch/py.typed)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230)](https://github.com/astral-sh/ruff)
-[![mypy](https://img.shields.io/badge/types-mypy-blueviolet)](https://mypy-lang.org/)
 
 A Python wrapper for the [QA Touch](https://www.qatouch.com/) API, and a
 `pyqatouch` CLI built on the same client.
