@@ -1,47 +1,70 @@
 # Demos
 
-Every demo on this site is recorded from the local fake API (`pyqatouch demo`,
-and `scripts/demo_offline.py` for the older captures) so no real domain, token
-or customer data ever appears on screen. Media lives in `docs/assets/demos/`; naming and format rules
-are in [that folder's README](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/README.md).
+Every demo here is recorded from the local fake API (`pyqatouch demo`), so no
+real domain, token or customer data ever appears on screen. Media lives in
+`docs/assets/demos/`; naming and format rules are in
+[that folder's README](https://github.com/MohamedRaslan/pyqatouch/blob/main/docs/assets/demos/README.md).
 
-Narration is in **English**. The scripts below are the drafts to record from, so
-the pages can be finished without rewriting them.
+Narration is in **English**. The scripts to record from are the files in
+`narration/` at the root of the repository, one per video, with the cue for
+each beat, and they are the same text the captions should carry.
 
-## Status
+## Recorded
 
-| demo | media | narration | status |
-| --- | --- | --- | --- |
-| `quickstart-cli` | `quickstart-cli.gif` | [script](#quickstart-cli) | waiting for the library to be final |
-| `offline-demo` | `offline-demo.gif` | [script](#offline-demo) | waiting |
-| `filtered-run` | `filtered-run.gif` | [script](#filtered-run) | waiting |
-| `cli-tour` | `cli-tour.mp4` | [script](#cli-tour) | waiting |
-| `ci-junit` | `ci-junit.mp4` | [script](#ci-junit) | waiting |
-| `pyqatouch-demo` | `pyqatouch-demo.mp4` | none, the terminal is the demo | recorded, linked from the README |
-| `pytest-plugin-demo` | `pytest-plugin-demo.mp4` + poster | none, the terminal is the demo | recorded, linked from the README |
+### Quickstart: doctor, projects, cases
 
-When a file lands in `docs/assets/demos/`, replace the placeholder block on the
-page with the matching snippet.
+![pyqatouch doctor, then projects and cases](assets/demos/quickstart-cli.gif)
 
-### GIF
+Three commands against the fake: the connection check, the project table, and
+the cases in one project. Script: `narration/quickstart-cli.md`.
 
-```html
-![pyqatouch doctor](assets/demos/quickstart-cli.gif)
-```
+### A run from a filter, then read back
 
-### Video
+![cases filter, create-run, report](assets/demos/filtered-run.gif)
 
-```html
+The filter, the run created from it with an assignee and a milestone, and the
+report that comes back. Script: `narration/filtered-run.md`.
+
+### The CLI tour, with narration
+
 <video controls width="100%" preload="metadata"
        poster="assets/demos/cli-tour-poster.png">
   <source src="assets/demos/cli-tour.mp4" type="video/mp4">
-  <track kind="captions" src="assets/demos/cli-tour.en.vtt" srclang="en" label="English" default>
   Your browser cannot play this video.
 </video>
-```
 
-Keep the `.vtt` captions next to the video: the narration text is the same
-script, so the captions cost one export.
+Doctor, a filtered run, and the same run driven by pytest. Script:
+`narration/cli-tour.md`.
+
+### pytest pushing into a run
+
+<video controls width="100%" preload="metadata"
+       poster="assets/demos/pytest-plugin-demo-poster.png">
+  <source src="assets/demos/pytest-plugin-demo.mp4" type="video/mp4">
+  Your browser cannot play this video.
+</video>
+
+Four marked tests, a run created from the filter, four results pushed, one
+failing on purpose, then the same suite green with `--qatouch-fail-on-red`.
+Script: `narration/pytest-plugin-demo.md`.
+
+### The whole tour, with no account
+
+<video controls width="100%" preload="metadata">
+  <source src="assets/demos/pyqatouch-demo.mp4" type="video/mp4">
+  Your browser cannot play this video.
+</video>
+
+`pyqatouch demo` end to end: the connection, the filter, a run, a red gate, a
+green gate, JUnit in and out, and the async client. Script:
+`narration/pyqatouch-demo.md`.
+
+## Not recorded yet
+
+| demo | media | status |
+| --- | --- | --- |
+| `offline-demo` | `offline-demo.gif` | script drafted below |
+| `ci-junit` | `ci-junit.mp4` | needs a real CI log, so it waits for the repository to be public |
 
 ## Scripts
 

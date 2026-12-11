@@ -20,7 +20,60 @@ limiter that listens to `429`, a JUnit bridge that works in both directions,
 filters that select the cases a run should contain, an awaitable client for
 async programs, and a CLI with the same reach as the library.
 
+## Install
+
+```shell
+pip install pyqatouch
+```
+
+Python 3.11+. Two dependencies, `httpx` and `rich`.
+
+## Configure
+
+Two environment variables, both from QA Touch: the subdomain of your instance
+and an API key from your own profile.
+
+```shell
+export QATOUCH_DOMAIN=acme          # acme.qatouch.com -> acme
+export QATOUCH_API_TOKEN=...        # User menu -> Edit profile -> Generate API Key
+```
+
+Check it before writing anything:
+
+```shell
+pyqatouch doctor
+```
+
+## Push a pytest run
+
+```shell
+pip install pytest-qatouch
+```
+
+```ini
+# pytest.ini
+[pytest]
+qatouch = true
+qatouch-project-key = ACME
+qatouch-testrun-key = vw8Ml
+```
+
+```python
+import pytest
+
+@pytest.mark.qatouch(TR=12)      # TR= and the case number. Not code=.
+def test_checkout():
+    assert True
+```
+
+`pytest` now pushes one result per marked test into run `vw8Ml` and prints the
+run's pass rate. Add `--qatouch-fail-on-red` to fail the build when the run is
+not green. To let the plugin create the run instead, drop `qatouch-testrun-key`
+and add `qatouch-assign-to` and `qatouch-milestone`: QA Touch refuses a run with
+neither.
+
 ## Why this one
+
 
 - **Flows, not just endpoints.** "Create a run from the automation cases in
   these modules, push last night's JUnit report into it, tell me the pass rate"
@@ -68,8 +121,7 @@ pip install pyqatouch
 
 Python 3.11+. Runtime dependencies: `httpx`, `rich`.
 
-> Not on PyPI yet. Until the first release, install from the repository:
-> `uv add "pyqatouch @ git+https://github.com/MohamedRaslan/pyqatouch"`.
+> With `uv`: `uv add pyqatouch`.
 
 ## Quickstart
 
@@ -275,7 +327,7 @@ Run the example in this repository, with no account:
 
 ```shell
 uv sync
-uv pip install "pytest-qatouch @ git+https://github.com/MohamedRaslan/pytest-qatouch@feat/pyqatouch-client"
+uv pip install pytest-qatouch
 python -m pyqatouch.fake --port 8931 &
 export QATOUCH_BASE_URL=http://127.0.0.1:8931/api/v1/
 pytest examples/pytest-plugin
@@ -378,13 +430,13 @@ Want to see it without credentials? `uv run pyqatouch demo`. The older
 
 ## Status and roadmap
 
-Shipped in this branch: full endpoint coverage, `flows`, the adaptive rate
-limiter, the filter language, the CLI to parity, the async client, attachments,
-JUnit export, this documentation, and the Pages and PyPI workflows.
+Shipped: full endpoint coverage, `flows`, the adaptive rate limiter, the filter
+language, the CLI to parity, the async client, attachments, JUnit export, this
+documentation, and the Pages and PyPI workflows.
 
 Next, in the order that makes sense:
 
-1. **Release 0.2.0**: tag it, publish to TestPyPI, then PyPI.
+1. **Release 0.2.0**: tag it and publish it.
 2. **`pytest-qatouch` 1.0**: the plugin now creates the run itself and ships a
    reusable GitHub Action, so a pipeline is one `uses:` line.
 3. **Recorded demos**: the slots and the English scripts are ready in
