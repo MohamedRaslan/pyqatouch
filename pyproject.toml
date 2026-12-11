@@ -77,7 +77,10 @@ exclude = ["src/pyqatouch/fake", "src/pyqatouch/demo.py"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/pyqatouch", "README.md", "CHANGELOG.md", "LICENSE"]
-exclude = ["src/pyqatouch/fake", "src/pyqatouch/demo.py"]
+# "docs" stays out whole: the demos under docs/assets are for the site and the
+# repo, never for the package, and a README.md inside docs would otherwise match
+# the include above.
+exclude = ["src/pyqatouch/fake", "src/pyqatouch/demo.py", "docs"]
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
