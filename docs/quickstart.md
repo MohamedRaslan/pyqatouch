@@ -52,6 +52,8 @@ with owner-only permissions.
 
 ## The first reads
 
+![pyqatouch doctor, the project list and a few cases, in the terminal](https://mohamedraslan.github.io/pyqatouch/assets/demos/quickstart-cli.gif)
+
 ```python
 from pyqatouch import QATouch
 

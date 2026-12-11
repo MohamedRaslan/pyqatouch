@@ -65,6 +65,8 @@ qa-touch:
 
 ## Which case does a test belong to?
 
+![pytest running the plugin: four results pushed into a run it created](https://raw.githubusercontent.com/MohamedRaslan/pytest-qatouch/main/docs/assets/plugin-run.gif)
+
 In order:
 
 1. `--map "test_checkout[TR0028]"=TR0028` (or `--map test_checkout=TR0028`);
