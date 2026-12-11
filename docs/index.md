@@ -78,4 +78,3 @@ endpoints, and what a dry run shows you.
 | [CI and JUnit](ci.md) | GitHub Actions, GitLab CI, pytest |
 | [Rate limits and retries](rate-limits.md) | how the client stays inside the budget |
 | [API coverage](api-coverage.md) | the endpoint-by-endpoint table |
-| [Publishing](publishing.md) | how a release is cut |

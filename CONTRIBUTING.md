@@ -58,8 +58,8 @@ instance you do not own.
 
 ## Commit messages decide the version
 
-The release workflow reads the commits since the last tag and works out the next
-version from them, so the message is load-bearing, not decoration:
+The commit message decides the next version, so it is load-bearing, not
+decoration:
 
 | the commit says | the bump |
 | --- | --- |
@@ -67,7 +67,7 @@ version from them, so the message is load-bearing, not decoration:
 | `feat: ...` | minor |
 | `feat!: ...`, `fix!: ...`, or a `BREAKING CHANGE:` footer | major |
 
-The highest one wins across every commit since the last tag. Write
+The highest one wins across every commit since the last release. Write
 `type(scope): summary`. A commit that does not follow that form counts as a
 patch and never as a minor or a major, and nothing infers a breaking change from
 the size of a diff: if your change breaks the API, the message has to say so.
