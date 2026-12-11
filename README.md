@@ -1,13 +1,16 @@
 # pyqatouch
 
+A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
+
+![pyqatouch in the terminal: cases filter, a run created from that filter, then the run read back](docs/assets/filtered-run.gif)
+
+[![PyPI version](https://img.shields.io/pypi/v/pyqatouch)](https://pypi.org/project/pyqatouch/)
 [![Tests and lint](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml/badge.svg)](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/code-test.yml)
 [![Docs site](https://github.com/MohamedRaslan/pyqatouch/actions/workflows/docs.yml/badge.svg)](https://mohamedraslan.github.io/pyqatouch/)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [![Also for pytest: pytest-qatouch](https://img.shields.io/badge/also%20for%20pytest-pytest--qatouch-2ea44f?logo=pytest&logoColor=white)](https://github.com/MohamedRaslan/pytest-qatouch)
-
-A Python client and CLI for the [QA Touch](https://www.qatouch.com/) API.
 
 ## Install
 
