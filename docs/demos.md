@@ -30,11 +30,12 @@ report that comes back. Script: `narration/filtered-run.md`.
 <video controls width="100%" preload="metadata"
        poster="assets/demos/cli-tour-poster.png">
   <source src="assets/demos/cli-tour.mp4" type="video/mp4">
+  <track kind="captions" src="assets/demos/cli-tour.en.vtt" srclang="en" label="English" default>
   Your browser cannot play this video.
 </video>
 
-Doctor, a filtered run, and the same run driven by pytest. Script:
-`narration/cli-tour.md`.
+Doctor, a filtered run, and the same run driven by pytest. 68 seconds, with a
+narrated audio track and English captions. Script: `narration/cli-tour.md`.
 
 ### pytest pushing into a run
 
